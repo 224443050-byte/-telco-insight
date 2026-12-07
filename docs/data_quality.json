@@ -1,0 +1,113 @@
+{
+    "dataset": "Telco Customer Churn",
+    "raw_data": {
+        "rows": 7043,
+        "columns": 21,
+        "missing_values": 11,
+        "duplicate_rows": 0
+    },
+    "cleaned_data": {
+        "rows": 7032,
+        "columns": 13,
+        "missing_values": 0,
+        "identical_feature_target_rows": 72
+    },
+    "cleaning_summary": {
+        "removed_rows": 11,
+        "retained_percentage": 99.84
+    },
+    "features": {
+        "total": 12,
+        "numerical": [
+            "tenure",
+            "MonthlyCharges",
+            "TotalCharges"
+        ],
+        "categorical": [
+            "PhoneService",
+            "InternetService",
+            "OnlineSecurity",
+            "OnlineBackup",
+            "DeviceProtection",
+            "TechSupport",
+            "Contract",
+            "PaymentMethod",
+            "PaperlessBilling"
+        ],
+        "target": "Churn"
+    },
+    "target_distribution": {
+        "no_churn": 5163,
+        "churn": 1869,
+        "churn_rate": 26.58
+    },
+    "numerical_statistics": {
+        "tenure": {
+            "minimum": 1.0,
+            "maximum": 72.0,
+            "mean": 32.42,
+            "median": 29.0,
+            "std": 24.55
+        },
+        "MonthlyCharges": {
+            "minimum": 18.25,
+            "maximum": 118.75,
+            "mean": 64.8,
+            "median": 70.35,
+            "std": 30.09
+        },
+        "TotalCharges": {
+            "minimum": 18.8,
+            "maximum": 8684.8,
+            "mean": 2283.3,
+            "median": 1397.47,
+            "std": 2266.77
+        }
+    },
+    "categorical_distribution": {
+        "PhoneService": {
+            "Yes": 6352,
+            "No": 680
+        },
+        "InternetService": {
+            "Fiber optic": 3096,
+            "DSL": 2416,
+            "No": 1520
+        },
+        "OnlineSecurity": {
+            "No": 3497,
+            "Yes": 2015,
+            "No internet service": 1520
+        },
+        "OnlineBackup": {
+            "No": 3087,
+            "Yes": 2425,
+            "No internet service": 1520
+        },
+        "DeviceProtection": {
+            "No": 3094,
+            "Yes": 2418,
+            "No internet service": 1520
+        },
+        "TechSupport": {
+            "No": 3472,
+            "Yes": 2040,
+            "No internet service": 1520
+        },
+        "Contract": {
+            "Month-to-month": 3875,
+            "Two year": 1685,
+            "One year": 1472
+        },
+        "PaymentMethod": {
+            "Electronic check": 2365,
+            "Mailed check": 1604,
+            "Bank transfer (automatic)": 1542,
+            "Credit card (automatic)": 1521
+        },
+        "PaperlessBilling": {
+            "Yes": 4168,
+            "No": 2864
+        }
+    }
+}
