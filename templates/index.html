@@ -4,10 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>TelcoInsight</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
     <aside class="sidebar">
@@ -38,6 +41,25 @@
             </a>
         </nav>
 
+        <div class="nav-label">ANALYTICS</div>
+
+        <nav>
+            <a href="/analytics"
+               class="{{ 'active' if page == 'analytics' else '' }}">
+                Data Analytics
+            </a>
+
+            <a href="/performance"
+               class="{{ 'active' if page == 'performance' else '' }}">
+                Model Performance
+            </a>
+
+            <a href="/history"
+               class="{{ 'active' if page == 'history' else '' }}">
+                Prediction History
+            </a>
+        </nav>
+
         <div class="nav-label">INFORMATION</div>
 
         <nav>
@@ -48,8 +70,14 @@
         </nav>
 
         <div class="sidebar-footer">
-            <span class="status-dot"></span>
-            System Online
+
+            <span class="status-dot
+                {{ '' if models_ready else 'status-pending' }}">
+            </span>
+
+            {{ 'Model Files Ready' if models_ready
+            else 'Models Incomplete' }}
+
         </div>
 
     </aside>
@@ -66,22 +94,34 @@
             {% if page == 'home' %}
 
             <div class="page-heading">
+
                 <p class="eyebrow">CUSTOMER ANALYTICS</p>
                 <h1>Overview</h1>
-                <p>Analisis perilaku dan segmentasi pelanggan telekomunikasi.</p>
+
+                <p>
+                    Analisis perilaku dan segmentasi pelanggan
+                    telekomunikasi.
+                </p>
+
             </div>
 
             <div class="hero">
+
                 <div>
+
                     <p class="eyebrow">TELCO INSIGHT PLATFORM</p>
+
                     <h2>Understand your customers better.</h2>
+
                     <p>
                         Identifikasi potensi customer churn dan temukan
                         karakteristik pelanggan melalui Machine Learning.
                     </p>
+
                     <a href="/prediction" class="button">
                         Mulai Analisis &rarr;
                     </a>
+
                 </div>
 
                 <div class="hero-art" aria-hidden="true">
@@ -91,76 +131,201 @@
                     <div style="height: 80%"></div>
                     <div style="height: 100%"></div>
                 </div>
+
             </div>
 
             <div class="stats">
+
                 <article class="card">
-                    <span>Total Dataset</span>
-                    <h2>7.043</h2>
-                    <small>Customer records</small>
+                    <span>Processed Customers</span>
+
+                    <h2>
+                        {{ unsupervised.total_customers
+                        if unsupervised else '-' }}
+                    </h2>
+
+                    <small>Cleaned dataset</small>
                 </article>
 
                 <article class="card">
-                    <span>Dataset Columns</span>
-                    <h2>21</h2>
-                    <small>Original attributes</small>
+                    <span>Model Accuracy</span>
+
+                    <h2>
+                        {% if supervised %}
+                        {{ "%.2f"|format(supervised.accuracy * 100) }}%
+                        {% else %}
+                        -
+                        {% endif %}
+                    </h2>
+
+                    <small>
+                        {{ supervised.model if supervised
+                        else 'Supervised Learning' }}
+                    </small>
                 </article>
 
                 <article class="card">
-                    <span>Machine Learning</span>
-                    <h2>2</h2>
-                    <small>Planned modules</small>
+                    <span>Customer Segments</span>
+
+                    <h2>
+                        {{ unsupervised.n_clusters
+                        if unsupervised else '-' }}
+                    </h2>
+
+                    <small>K-Means Clustering</small>
                 </article>
 
                 <article class="card">
                     <span>Input Parameters</span>
                     <h2>12</h2>
-                    <small>Initial configuration</small>
+                    <small>Selected features</small>
                 </article>
+
             </div>
 
             <h2 class="section-title">Analysis Modules</h2>
 
             <div class="modules">
+
                 <article class="card module">
+
                     <span class="tag">SUPERVISED LEARNING</span>
                     <h2>Churn Prediction</h2>
+
                     <p>
-                        Memprediksi kemungkinan pelanggan
-                        berhenti menggunakan layanan.
+                        Memprediksi kemungkinan pelanggan berhenti
+                        menggunakan layanan berdasarkan karakteristik
+                        dan riwayat berlangganan.
                     </p>
+
                     <a href="/prediction" class="text-link">
                         Buka modul &rarr;
                     </a>
+
                 </article>
 
                 <article class="card module">
+
                     <span class="tag">UNSUPERVISED LEARNING</span>
                     <h2>Customer Segmentation</h2>
+
                     <p>
-                        Mengelompokkan pelanggan berdasarkan
+                        Mengelompokkan pelanggan berdasarkan kemiripan
                         karakteristik dan penggunaan layanan.
                     </p>
+
                     <a href="/clustering" class="text-link">
                         Buka modul &rarr;
                     </a>
+
                 </article>
+
             </div>
+
+            {% if unsupervised %}
+
+            <div class="chart-grid dashboard-charts">
+
+                <article class="card">
+
+                    <h2 class="section-title">
+                        Customer Distribution
+                    </h2>
+
+                    <p class="chart-description">
+                        Distribusi pelanggan berdasarkan cluster.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="distributionChart"
+                                role="img"
+                                aria-label="Distribusi pelanggan">
+                        </canvas>
+                    </div>
+
+                </article>
+
+                <article class="card">
+
+                    <h2 class="section-title">
+                        Historical Churn Rate
+                    </h2>
+
+                    <p class="chart-description">
+                        Persentase churn pada setiap cluster.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="churnChart"
+                                role="img"
+                                aria-label="Churn setiap cluster">
+                        </canvas>
+                    </div>
+
+                </article>
+
+            </div>
+
+            <script type="application/json" id="analyticsData">
+                {{ unsupervised | tojson }}
+            </script>
+
+            {% endif %}
+
+            <article class="card table-card dashboard-charts">
+
+                <div class="chart-heading">
+
+                    <div>
+                        <h2 class="section-title">Analysis Activity</h2>
+
+                        <p class="chart-description">
+                            {{ history_summary.total }} analisis tersimpan.
+                        </p>
+                    </div>
+
+                    <a href="/history" class="secondary-button">
+                        Lihat Riwayat &rarr;
+                    </a>
+
+                </div>
+
+                <div class="profile-grid">
+
+                    <div class="profile-item">
+                        <span>Churn Predictions</span>
+                        <strong>{{ history_summary.supervised }}</strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <span>Customer Segmentations</span>
+                        <strong>{{ history_summary.unsupervised }}</strong>
+                    </div>
+
+                </div>
+
+            </article>
 
             {% elif page in ['prediction', 'clustering'] %}
 
             <div class="page-heading">
+
                 <p class="eyebrow">
-                    {{ 'SUPERVISED LEARNING' if page == 'prediction'
+                    {{ 'SUPERVISED LEARNING'
+                    if page == 'prediction'
                     else 'UNSUPERVISED LEARNING' }}
                 </p>
 
                 <h1>
-                    {{ 'Churn Prediction' if page == 'prediction'
+                    {{ 'Churn Prediction'
+                    if page == 'prediction'
                     else 'Customer Segmentation' }}
                 </h1>
 
-                <p>Masukkan informasi pelanggan untuk melakukan analisis.</p>
+                <p>
+                    Masukkan informasi pelanggan untuk melakukan analisis.
+                </p>
+
             </div>
 
             <div class="analysis-layout">
@@ -168,6 +333,7 @@
                 <form method="POST" class="card form-card">
 
                     <h2>Customer Information</h2>
+
                     <p>Lengkapi seluruh parameter di bawah ini.</p>
 
                     <div class="form-grid">
@@ -175,18 +341,26 @@
                         {% for name, label, type, options in fields %}
 
                         <div class="form-group">
+
                             <label for="{{ name }}">{{ label }}</label>
 
                             {% if type == 'select' %}
 
-                            <select name="{{ name }}" id="{{ name }}" required>
+                            <select name="{{ name }}"
+                                    id="{{ name }}"
+                                    required>
+
                                 <option value="">Pilih opsi</option>
 
                                 {% for option in options %}
+
                                 <option value="{{ option }}"
-                                    {{ 'selected' if values.get(name) == option else '' }}>
+                                    {{ 'selected'
+                                    if values.get(name) == option
+                                    else '' }}>
                                     {{ option }}
                                 </option>
+
                                 {% endfor %}
 
                             </select>
@@ -199,12 +373,14 @@
                                 id="{{ name }}"
                                 value="{{ values.get(name, '') }}"
                                 min="0"
-                                step="{{ '1' if name == 'tenure' else '0.01' }}"
+                                step="{{ '1' if name == 'tenure'
+                                else '0.01' }}"
                                 placeholder="Masukkan nilai"
                                 required
                             >
 
                             {% endif %}
+
                         </div>
 
                         {% endfor %}
@@ -212,53 +388,334 @@
                     </div>
 
                     <div class="form-actions">
+
                         <button type="submit" class="button">
                             Jalankan Analisis
                         </button>
+
                         <a href="{{ request.path }}" class="reset-button">
                             Reset
                         </a>
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="sampleButton">
+                            Isi Contoh
+                        </button>
+
                     </div>
 
                 </form>
 
                 <article class="card result-card">
+
                     <h2>Analysis Result</h2>
 
+                    {% if error %}
+
+                    <div class="error-message" role="alert">
+                        {{ error }}
+                    </div>
+
+                    {% elif result and page == 'prediction' %}
+
+                    <div class="prediction-result">
+
+                        <span class="result-label">
+                            CUSTOMER CHURN PREDICTION
+                        </span>
+
+                        <div class="risk-status
+                            {{ 'risk-high' if result.prediction == 1
+                            else 'risk-low' }}">
+
+                            {{ 'Berpotensi Churn'
+                            if result.prediction == 1
+                            else 'Tidak Berpotensi Churn' }}
+
+                        </div>
+
+                        <div class="probability-ring"
+                             style="
+                             --progress: {{ result.probability_churn }}%;
+                             --ring-color: {{ '#dc6262'
+                             if result.prediction == 1
+                             else '#168575' }};
+                             ">
+
+                            <div class="ring-inner">
+
+                                <strong>
+                                    {{ result.probability_churn }}%
+                                </strong>
+
+                                <small>Churn Probability</small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="probability-detail">
+
+                            <div class="probability-row">
+                                <span>Churn</span>
+                                <strong>{{ result.probability_churn }}%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-fill churn-fill"
+                                     style="width: {{ result.probability_churn }}%">
+                                </div>
+                            </div>
+
+                            <div class="probability-row">
+                                <span>No Churn</span>
+                                <strong>{{ result.probability_no_churn }}%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     style="width: {{ result.probability_no_churn }}%">
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="result-note">
+
+                            {% if result.prediction == 1 %}
+
+                            Pelanggan diprediksi memiliki kecenderungan
+                            berhenti berlangganan. Pertimbangkan evaluasi
+                            layanan dan program retensi pelanggan.
+
+                            {% else %}
+
+                            Pelanggan diprediksi akan tetap menggunakan
+                            layanan berdasarkan parameter yang dimasukkan.
+
+                            {% endif %}
+
+                        </div>
+
+                        <p class="model-disclaimer">
+                            Hasil merupakan estimasi model Machine Learning,
+                            bukan kepastian perilaku pelanggan.
+                        </p>
+
+                    </div>
+
+                    {% elif result and page == 'clustering' %}
+
+                    <div class="prediction-result">
+
+                        <span class="result-label">
+                            CUSTOMER SEGMENTATION
+                        </span>
+
+                        <div class="cluster-heading">
+                            {{ result.label }}
+                        </div>
+
+                        <p class="model-disclaimer">
+                            Pelanggan dikelompokkan berdasarkan kemiripan
+                            karakteristik dengan centroid cluster.
+                        </p>
+
+                        <div class="profile-grid">
+
+                            <div class="profile-item">
+                                <span>Jumlah Pelanggan</span>
+                                <strong>
+                                    {{ result.profile.customer_count }}
+                                </strong>
+                            </div>
+
+                            <div class="profile-item">
+                                <span>Persentase Cluster</span>
+                                <strong>
+                                    {{ result.profile.percentage }}%
+                                </strong>
+                            </div>
+
+                            <div class="profile-item">
+                                <span>Rata-rata Berlangganan</span>
+                                <strong>
+                                    {{ result.profile.average_tenure }} bulan
+                                </strong>
+                            </div>
+
+                            <div class="profile-item">
+                                <span>Rata-rata Biaya Bulanan</span>
+                                <strong>
+                                    ${{ result.profile.average_monthly_charges }}
+                                </strong>
+                            </div>
+
+                            <div class="profile-item">
+                                <span>Churn Rate Historis</span>
+                                <strong>
+                                    {{ result.profile.churn_rate }}%
+                                </strong>
+                            </div>
+
+                            <div class="profile-item">
+                                <span>Jarak ke Centroid</span>
+                                <strong>{{ result.distance }}</strong>
+                            </div>
+
+                        </div>
+
+                        <h3 class="profile-title">
+                            Dominant Characteristics
+                        </h3>
+
+                        {% for name, value in
+                            result.profile.dominant_categories.items() %}
+
+                        <div class="characteristic-row">
+                            <span>{{ name }}</span>
+                            <strong>{{ value }}</strong>
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% else %}
+
                     <div class="empty-state">
+
                         <div class="result-icon">...</div>
 
-                        {% if submitted %}
-                        <h3>Input diterima</h3>
-                        <p>Model Machine Learning belum terintegrasi.</p>
-                        {% else %}
                         <h3>Belum ada hasil</h3>
-                        <p>Hasil analisis akan ditampilkan di sini.</p>
-                        {% endif %}
+
+                        <p>
+                            Lengkapi parameter pelanggan dan jalankan
+                            analisis untuk melihat hasil Machine Learning.
+                        </p>
+
                     </div>
+
+                    {% endif %}
+
+                    {% if result %}
+
+                    {% if saved %}
+
+                    <p class="model-disclaimer">
+                        Hasil berhasil disimpan ke Prediction History.
+                    </p>
+
+                    <a href="/history" class="text-link">
+                        Lihat Riwayat &rarr;
+                    </a>
+
+                    {% else %}
+
+                    <p class="error-message">
+                        Analisis berhasil, tetapi riwayat gagal disimpan.
+                    </p>
+
+                    {% endif %}
+
+                    {% endif %}
+
                 </article>
 
             </div>
 
+            {% if page == 'clustering' %}
+
+            <article class="card scatter-card">
+
+                <div class="chart-heading">
+
+                    <div>
+
+                        <h2 class="section-title">
+                            Customer Cluster Visualization
+                        </h2>
+
+                        <p class="chart-description">
+                            Persebaran pelanggan dan centroid berdasarkan PCA.
+                        </p>
+
+                    </div>
+
+                    <span class="model-tag">K-Means</span>
+
+                </div>
+
+                <div class="scatter-container">
+
+                    <canvas id="scatterChart"
+                            role="img"
+                            aria-label="Visualisasi cluster PCA">
+                    </canvas>
+
+                </div>
+
+                <p class="chart-description"
+                   id="scatterStatus"
+                   role="status">
+                    Memuat data clustering...
+                </p>
+
+                <p class="model-disclaimer">
+                    PCA digunakan untuk visualisasi dua dimensi.
+                    Penentuan cluster menggunakan seluruh fitur
+                    hasil preprocessing.
+                </p>
+
+            </article>
+
+            {% if result %}
+
+            <script type="application/json" id="newCustomerData">
+                {{ result | tojson }}
+            </script>
+
+            {% endif %}
+
+            {% endif %}
+
+            {% elif page in ['analytics', 'performance'] %}
+
+                {% include 'analytics.html' %}
+
+            {% elif page == 'history' %}
+
+                {% include 'history.html' %}
+
             {% elif page == 'about' %}
 
             <div class="page-heading">
+
                 <p class="eyebrow">PROJECT INFORMATION</p>
                 <h1>About TelcoInsight</h1>
                 <p>Integrated Machine Learning System.</p>
+
             </div>
 
             <article class="card about-card">
+
                 <h2>Tentang Proyek</h2>
+
                 <p>
-                    TelcoInsight merupakan aplikasi berbasis web
-                    yang mengintegrasikan Supervised Learning dan
-                    Unsupervised Learning untuk menganalisis
-                    pelanggan perusahaan telekomunikasi.
+                    TelcoInsight merupakan aplikasi berbasis web yang
+                    mengintegrasikan Supervised Learning dan Unsupervised
+                    Learning untuk menganalisis pelanggan perusahaan
+                    telekomunikasi.
                 </p>
 
                 <h2>Dataset</h2>
-                <p>Telco Customer Churn - 7.043 data pelanggan.</p>
+
+                <p>
+                    Telco Customer Churn merupakan dataset yang berisi
+                    7.043 data pelanggan dengan 21 kolom.
+                    Sebanyak 12 fitur digunakan sebagai parameter input.
+                </p>
 
                 <a class="text-link"
                    href="https://www.kaggle.com/datasets/blastchar/telco-customer-churn"
@@ -266,15 +723,72 @@
                     Lihat dataset di Kaggle &rarr;
                 </a>
 
+                <h2>Supervised Learning</h2>
+
+                <p>
+                    Decision Tree dan Random Forest dibandingkan
+                    berdasarkan performa validation untuk menentukan
+                    model terbaik dalam memprediksi status Churn.
+                </p>
+
+                <h2>Unsupervised Learning</h2>
+
+                <p>
+                    K-Means Clustering digunakan untuk mengelompokkan
+                    pelanggan berdasarkan kemiripan karakteristik.
+                    Jumlah cluster dipilih berdasarkan Silhouette Score
+                    dengan Elbow Method sebagai visualisasi pendukung.
+                </p>
+
+                <h2>Teknologi</h2>
+
+                <p>
+                    Python, Flask, Pandas, NumPy, Scikit-learn,
+                    HTML, CSS, JavaScript, Chart.js, Joblib, dan SQLite.
+                </p>
+
                 <h2>Institusi</h2>
+
                 <p>Politeknik Manufaktur Bandung</p>
                 <p>D4 Teknologi Rekayasa Informatika dan Komputer</p>
 
                 <h2>Development Team</h2>
-                <p>Bilal Rizky Akbar - Project Manager & Web Developer</p>
+
+                <div class="team-list">
+
+                    <div class="team-member">
+                        <strong>Bilal Rizky Akbar</strong>
+                        <span>Project Manager & Web Developer</span>
+                    </div>
+
+                    <div class="team-member">
+                        <strong>Anggota 2</strong>
+                        <span>Data Engineer</span>
+                    </div>
+
+                    <div class="team-member">
+                        <strong>Anggota 3</strong>
+                        <span>Supervised ML Engineer</span>
+                    </div>
+
+                    <div class="team-member">
+                        <strong>Anggota 4</strong>
+                        <span>Unsupervised ML Engineer</span>
+                    </div>
+
+                </div>
+
+                <a href="https://github.com/224443050-byte/-telco-insight"
+                   class="text-link"
+                   target="_blank" rel="noopener noreferrer">
+                    GitHub Repository &rarr;
+                </a>
+
             </article>
 
             {% endif %}
+
+            <p id="chartError" class="error-message" hidden></p>
 
         </section>
 
@@ -283,6 +797,10 @@
         </footer>
 
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 
 </body>
 </html>
