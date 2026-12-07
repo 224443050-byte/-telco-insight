@@ -27,7 +27,9 @@ app.config["HISTORY_DB"] = DB_PATH
 
 FIELDS = [
     ("tenure", "Lama Berlangganan (Bulan)", "number", []),
+
     ("MonthlyCharges", "Biaya Bulanan ($)", "number", []),
+
     ("TotalCharges", "Total Biaya ($)", "number", []),
 
     ("PhoneService", "Layanan Telepon", "select",
@@ -53,7 +55,8 @@ FIELDS = [
 
     ("PaymentMethod", "Metode Pembayaran", "select",
      ["Electronic check", "Mailed check",
-      "Bank transfer (automatic)", "Credit card (automatic)"]),
+      "Bank transfer (automatic)",
+      "Credit card (automatic)"]),
 
     ("PaperlessBilling", "Tagihan Elektronik", "select",
      ["Yes", "No"])
@@ -114,7 +117,9 @@ def validate_input(form):
 
         if not value:
 
-            raise ValueError(f"{label} wajib diisi.")
+            raise ValueError(
+                f"{label} wajib diisi."
+            )
 
         if field_type == "number":
 
@@ -233,7 +238,9 @@ def prediction():
 
         except Exception:
 
-            app.logger.exception("Prediction failed")
+            app.logger.exception(
+                "Prediction failed"
+            )
 
             error = "Model prediksi gagal dijalankan."
 
@@ -288,7 +295,9 @@ def clustering():
 
         except Exception:
 
-            app.logger.exception("Clustering failed")
+            app.logger.exception(
+                "Clustering failed"
+            )
 
             error = "Model clustering gagal dijalankan."
 
@@ -329,6 +338,10 @@ def analytics():
         "unsupervised_metrics.json"
     )
 
+    cluster_analysis = load_optional_json(
+        "cluster_analysis.json"
+    )
+
     error = None
 
     if metrics is None:
@@ -339,6 +352,7 @@ def analytics():
         "index.html",
         page="analytics",
         metrics=metrics,
+        cluster_analysis=cluster_analysis,
         error=error
     )
 
@@ -362,6 +376,10 @@ def performance():
         "supervised_visualization.json"
     )
 
+    unsupervised_evaluation = load_optional_json(
+        "unsupervised_evaluation.json"
+    )
+
     error = None
 
     if supervised is None or unsupervised is None:
@@ -375,6 +393,7 @@ def performance():
         unsupervised=unsupervised,
         comparison=comparison,
         visualization=visualization,
+        unsupervised_evaluation=unsupervised_evaluation,
         error=error
     )
 
@@ -456,6 +475,38 @@ def supervised_visualization():
     return jsonify(data)
 
 
+@app.route("/api/unsupervised-evaluation")
+def unsupervised_evaluation_api():
+
+    data = load_optional_json(
+        "unsupervised_evaluation.json"
+    )
+
+    if data is None:
+
+        return jsonify({
+            "error": "Data evaluasi K-Means belum tersedia."
+        }), 404
+
+    return jsonify(data)
+
+
+@app.route("/api/cluster-analysis")
+def cluster_analysis_api():
+
+    data = load_optional_json(
+        "cluster_analysis.json"
+    )
+
+    if data is None:
+
+        return jsonify({
+            "error": "Analisis cluster belum tersedia."
+        }), 404
+
+    return jsonify(data)
+
+
 @app.route("/api/health")
 def health_check():
 
@@ -473,6 +524,14 @@ def health_check():
 
         "supervised_visualization_ready": (
             MODEL_DIR / "supervised_visualization.json"
+        ).is_file(),
+
+        "unsupervised_evaluation_ready": (
+            MODEL_DIR / "unsupervised_evaluation.json"
+        ).is_file(),
+
+        "cluster_analysis_ready": (
+            MODEL_DIR / "cluster_analysis.json"
         ).is_file()
 
     })
