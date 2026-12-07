@@ -51,9 +51,10 @@
     <div class="chart-container">
       <canvas
         id="distributionChart"
-        aria-label="Distribusi pelanggan"
         role="img"
-      ></canvas>
+        aria-label="Distribusi pelanggan"
+      >
+      </canvas>
     </div>
   </article>
 
@@ -65,27 +66,17 @@
     </p>
 
     <div class="chart-container">
-      <canvas
-        id="churnChart"
-        aria-label="Persentase churn historis"
-        role="img"
-      ></canvas>
+      <canvas id="churnChart" role="img" aria-label="Churn rate"> </canvas>
     </div>
   </article>
 
   <article class="card">
     <h2 class="section-title">Average Monthly Charges</h2>
 
-    <p class="chart-description">
-      Rata-rata biaya bulanan pelanggan setiap cluster ($).
-    </p>
+    <p class="chart-description">Rata-rata biaya bulanan setiap cluster ($).</p>
 
     <div class="chart-container">
-      <canvas
-        id="chargesChart"
-        aria-label="Rata-rata biaya bulanan"
-        role="img"
-      ></canvas>
+      <canvas id="chargesChart" role="img" aria-label="Biaya bulanan"> </canvas>
     </div>
   </article>
 
@@ -95,11 +86,8 @@
     <p class="chart-description">Rata-rata lama berlangganan dalam bulan.</p>
 
     <div class="chart-container">
-      <canvas
-        id="tenureChart"
-        aria-label="Rata-rata lama berlangganan"
-        role="img"
-      ></canvas>
+      <canvas id="tenureChart" role="img" aria-label="Lama berlangganan">
+      </canvas>
     </div>
   </article>
 </div>
@@ -125,7 +113,7 @@
 
         <tr>
           <td>
-            <strong>Cluster {{ profile.cluster }}</strong>
+            <strong> Cluster {{ profile.cluster }} </strong>
           </td>
 
           <td>{{ profile.customer_count }}</td>
@@ -159,15 +147,17 @@
   </div>
 
   <div class="scatter-container">
-    <canvas
-      id="scatterChart"
-      aria-label="Persebaran cluster pelanggan"
-      role="img"
-    ></canvas>
+    <canvas id="scatterChart" role="img" aria-label="Visualisasi cluster PCA">
+    </canvas>
   </div>
 
   <p id="scatterStatus" class="chart-description" role="status">
     Memuat data clustering...
+  </p>
+
+  <p class="model-disclaimer">
+    PCA digunakan untuk visualisasi dua dimensi. K-Means menggunakan seluruh
+    fitur hasil preprocessing.
   </p>
 </article>
 
@@ -182,7 +172,7 @@
 
   <h1>Model Performance</h1>
 
-  <p>Hasil evaluasi model berdasarkan proses training.</p>
+  <p>Hasil evaluasi dan perbandingan model Machine Learning.</p>
 </div>
 
 {% if error %}
@@ -190,6 +180,8 @@
 <div class="error-message" role="alert">{{ error }}</div>
 
 {% elif supervised and unsupervised %}
+
+<!-- Supervised Learning -->
 
 <div class="performance-heading">
   <div>
@@ -216,18 +208,144 @@
   {% endfor %}
 </div>
 
+<!-- Model Comparison -->
+
+{% if comparison %}
+
+<article class="card table-card">
+  <div class="chart-heading">
+    <div>
+      <h2 class="section-title">Model Comparison</h2>
+
+      <p class="chart-description">
+        Perbandingan Decision Tree dan Random Forest menggunakan validation
+        dataset.
+      </p>
+    </div>
+
+    <span class="model-tag"> Validation </span>
+  </div>
+
+  <div class="chart-container">
+    <canvas
+      id="comparisonChart"
+      role="img"
+      aria-label="Perbandingan model klasifikasi"
+    >
+    </canvas>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1-Score</th>
+          <th>ROC-AUC</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for model in comparison.models %}
+
+        <tr>
+          <td>
+            <strong>{{ model.model }}</strong>
+
+            {% if model.model == comparison.best_model %}
+
+            <span class="model-tag"> Best </span>
+
+            {% endif %}
+          </td>
+
+          <td>{{ "%.2f"|format(model.accuracy * 100) }}%</td>
+
+          <td>{{ "%.2f"|format(model.precision * 100) }}%</td>
+
+          <td>{{ "%.2f"|format(model.recall * 100) }}%</td>
+
+          <td>{{ "%.2f"|format(model.f1_score * 100) }}%</td>
+
+          <td>{{ "%.2f"|format(model.roc_auc * 100) }}%</td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="result-note">
+    <strong>Model Selection:</strong>
+
+    {{ comparison.best_model }} dipilih berdasarkan nilai F1-Score tertinggi
+    pada validation dataset. Model terpilih kemudian dilatih kembali menggunakan
+    data training dan validation, lalu dievaluasi menggunakan testing dataset.
+  </div>
+</article>
+
+<article class="card table-card">
+  <h2 class="section-title">Dataset Splitting</h2>
+
+  <p class="chart-description">
+    Pembagian data untuk proses supervised learning.
+  </p>
+
+  <div class="profile-grid">
+    <div class="profile-item">
+      <span>Training Dataset (60%)</span>
+
+      <strong> {{ comparison.data_split.training }} </strong>
+    </div>
+
+    <div class="profile-item">
+      <span>Validation Dataset (20%)</span>
+
+      <strong> {{ comparison.data_split.validation }} </strong>
+    </div>
+
+    <div class="profile-item">
+      <span>Testing Dataset (20%)</span>
+
+      <strong> {{ comparison.data_split.testing }} </strong>
+    </div>
+
+    <div class="profile-item">
+      <span>Final Training Dataset (80%)</span>
+
+      <strong>
+        {{ comparison.data_split.training + comparison.data_split.validation }}
+      </strong>
+    </div>
+  </div>
+</article>
+
+<script type="application/json" id="comparisonData">
+  {{ comparison | tojson }}
+</script>
+
+{% else %}
+
+<div class="error-message">Data perbandingan model belum tersedia.</div>
+
+{% endif %}
+
+<!-- Final Classification Evaluation -->
+
 <div class="chart-grid">
   <article class="card">
     <h2 class="section-title">Classification Metrics</h2>
 
-    <p class="chart-description">Performa model terpilih pada data testing.</p>
+    <p class="chart-description">
+      Hasil evaluasi model terbaik pada testing dataset.
+    </p>
 
     <div class="chart-container">
-      <canvas
-        id="performanceChart"
-        aria-label="Evaluasi model klasifikasi"
-        role="img"
-      ></canvas>
+      <canvas id="performanceChart" role="img" aria-label="Metrik klasifikasi">
+      </canvas>
     </div>
   </article>
 
@@ -286,6 +404,119 @@
   </article>
 </div>
 
+<!-- ROC Curve and Feature Importance -->
+
+{% if visualization %}
+
+<div class="chart-grid">
+  <article class="card">
+    <div class="chart-heading">
+      <div>
+        <h2 class="section-title">ROC Curve</h2>
+
+        <p class="chart-description">
+          Kemampuan model membedakan Churn dan No Churn pada testing dataset.
+        </p>
+      </div>
+
+      <span class="model-tag">
+        AUC {{ "%.3f"|format( visualization.roc_curve.auc ) }}
+      </span>
+    </div>
+
+    <div class="scatter-container">
+      <canvas id="rocChart" role="img" aria-label="ROC Curve model terbaik">
+      </canvas>
+    </div>
+
+    <p class="model-disclaimer">
+      Kurva yang mendekati sudut kiri atas menunjukkan kemampuan diskriminasi
+      kelas yang lebih baik.
+    </p>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Feature Importance</h2>
+
+    <p class="chart-description">
+      Kontribusi relatif 12 fitur terhadap keputusan model.
+    </p>
+
+    <div class="scatter-container">
+      <canvas id="importanceChart" role="img" aria-label="Feature Importance">
+      </canvas>
+    </div>
+
+    <p class="model-disclaimer">
+      Importance dihitung dari penurunan impurity pada model. Fitur hasil
+      encoding digabungkan kembali berdasarkan fitur asalnya. Nilai ini bukan
+      hubungan sebab-akibat.
+    </p>
+  </article>
+</div>
+
+<article class="card table-card">
+  <h2 class="section-title">Feature Importance Details</h2>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Ranking</th>
+          <th>Feature</th>
+          <th>Importance</th>
+          <th>Contribution</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for feature in visualization.original_feature_importance %}
+
+        <tr>
+          <td>{{ loop.index }}</td>
+
+          <td>
+            <strong>{{ feature.feature }}</strong>
+          </td>
+
+          <td>{{ "%.5f"|format(feature.importance) }}</td>
+
+          <td>
+            <div class="probability-row">
+              <strong>
+                {{ "%.2f"|format( feature.importance * 100 ) }}%
+              </strong>
+            </div>
+
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                style="width: {{ feature.importance * 100 }}%"
+              ></div>
+            </div>
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<script type="application/json" id="supervisedVisualizationData">
+  {{ visualization | tojson }}
+</script>
+
+{% else %}
+
+<div class="error-message">
+  Data ROC Curve dan Feature Importance belum tersedia.
+</div>
+
+{% endif %}
+
+<!-- Unsupervised Learning -->
+
 <div class="performance-heading">
   <div>
     <h2>Unsupervised Learning</h2>
@@ -319,12 +550,12 @@
 
   <article class="card">
     <span>Total Customers</span>
-
     <h2>{{ unsupervised.total_customers }}</h2>
-
     <small>Processed dataset</small>
   </article>
 </div>
+
+<!-- Evaluation Information -->
 
 <article class="card table-card">
   <h2 class="section-title">Evaluation Information</h2>
@@ -365,10 +596,17 @@
         </tr>
 
         <tr>
+          <td>Feature Importance</td>
+          <td>
+            Kontribusi relatif fitur berdasarkan penurunan impurity pada model.
+          </td>
+        </tr>
+
+        <tr>
           <td>Silhouette Score</td>
           <td>
-            Mengukur kekompakan dan keterpisahan cluster. Nilai lebih tinggi
-            umumnya lebih baik.
+            Mengukur kekompakan dan keterpisahan cluster. Nilai yang lebih
+            tinggi umumnya lebih baik.
           </td>
         </tr>
 
