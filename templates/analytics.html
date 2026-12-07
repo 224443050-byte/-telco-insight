@@ -1,0 +1,390 @@
+{% if page == 'analytics' %}
+
+<div class="page-heading">
+  <p class="eyebrow">CUSTOMER INTELLIGENCE</p>
+
+  <h1>Data Analytics</h1>
+
+  <p>Analisis karakteristik dan distribusi pelanggan.</p>
+</div>
+
+{% if error %}
+
+<div class="error-message" role="alert">{{ error }}</div>
+
+{% elif metrics %}
+
+<div class="stats">
+  <article class="card">
+    <span>Total Cleaned Data</span>
+    <h2>{{ metrics.total_customers }}</h2>
+    <small>Customer records</small>
+  </article>
+
+  <article class="card">
+    <span>Customer Segments</span>
+    <h2>{{ metrics.n_clusters }}</h2>
+    <small>K-Means Clusters</small>
+  </article>
+
+  <article class="card">
+    <span>Input Features</span>
+    <h2>12</h2>
+    <small>Selected parameters</small>
+  </article>
+
+  <article class="card">
+    <span>Silhouette Score</span>
+
+    <h2>{{ "%.3f"|format(metrics.silhouette_score) }}</h2>
+
+    <small>Clustering evaluation</small>
+  </article>
+</div>
+
+<div class="chart-grid">
+  <article class="card">
+    <h2 class="section-title">Customer Distribution</h2>
+
+    <p class="chart-description">Jumlah pelanggan pada setiap cluster.</p>
+
+    <div class="chart-container">
+      <canvas
+        id="distributionChart"
+        aria-label="Distribusi pelanggan"
+        role="img"
+      ></canvas>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Historical Churn Rate</h2>
+
+    <p class="chart-description">
+      Persentase pelanggan churn pada setiap cluster.
+    </p>
+
+    <div class="chart-container">
+      <canvas
+        id="churnChart"
+        aria-label="Persentase churn historis"
+        role="img"
+      ></canvas>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Average Monthly Charges</h2>
+
+    <p class="chart-description">
+      Rata-rata biaya bulanan pelanggan setiap cluster ($).
+    </p>
+
+    <div class="chart-container">
+      <canvas
+        id="chargesChart"
+        aria-label="Rata-rata biaya bulanan"
+        role="img"
+      ></canvas>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Average Customer Tenure</h2>
+
+    <p class="chart-description">Rata-rata lama berlangganan dalam bulan.</p>
+
+    <div class="chart-container">
+      <canvas
+        id="tenureChart"
+        aria-label="Rata-rata lama berlangganan"
+        role="img"
+      ></canvas>
+    </div>
+  </article>
+</div>
+
+<article class="card table-card">
+  <h2 class="section-title">Customer Segment Profile</h2>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Cluster</th>
+          <th>Pelanggan</th>
+          <th>Persentase</th>
+          <th>Rata-rata Tenure</th>
+          <th>Biaya Bulanan</th>
+          <th>Churn Rate</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for profile in metrics.profiles %}
+
+        <tr>
+          <td>
+            <strong>Cluster {{ profile.cluster }}</strong>
+          </td>
+
+          <td>{{ profile.customer_count }}</td>
+
+          <td>{{ profile.percentage }}%</td>
+
+          <td>{{ profile.average_tenure }} bulan</td>
+
+          <td>${{ profile.average_monthly_charges }}</td>
+
+          <td>{{ profile.churn_rate }}%</td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="card scatter-card">
+  <div class="chart-heading">
+    <div>
+      <h2 class="section-title">Customer Cluster Visualization</h2>
+
+      <p class="chart-description">
+        Persebaran seluruh pelanggan berdasarkan PCA.
+      </p>
+    </div>
+
+    <span class="model-tag">K-Means</span>
+  </div>
+
+  <div class="scatter-container">
+    <canvas
+      id="scatterChart"
+      aria-label="Persebaran cluster pelanggan"
+      role="img"
+    ></canvas>
+  </div>
+
+  <p id="scatterStatus" class="chart-description" role="status">
+    Memuat data clustering...
+  </p>
+</article>
+
+<script type="application/json" id="analyticsData">
+  {{ metrics | tojson }}
+</script>
+
+{% endif %} {% elif page == 'performance' %}
+
+<div class="page-heading">
+  <p class="eyebrow">MACHINE LEARNING EVALUATION</p>
+
+  <h1>Model Performance</h1>
+
+  <p>Hasil evaluasi model berdasarkan proses training.</p>
+</div>
+
+{% if error %}
+
+<div class="error-message" role="alert">{{ error }}</div>
+
+{% elif supervised and unsupervised %}
+
+<div class="performance-heading">
+  <div>
+    <h2>Supervised Learning</h2>
+
+    <p>{{ supervised.model }} Classifier</p>
+  </div>
+
+  <span class="model-tag">Selected Model</span>
+</div>
+
+<div class="stats performance-stats">
+  {% for label, key in [ ('Accuracy', 'accuracy'), ('Precision', 'precision'),
+  ('Recall', 'recall'), ('F1-Score', 'f1_score'), ('ROC-AUC', 'roc_auc') ] %}
+
+  <article class="card">
+    <span>{{ label }}</span>
+
+    <h2>{{ "%.2f"|format(supervised[key] * 100) }}%</h2>
+
+    <small>Testing dataset</small>
+  </article>
+
+  {% endfor %}
+</div>
+
+<div class="chart-grid">
+  <article class="card">
+    <h2 class="section-title">Classification Metrics</h2>
+
+    <p class="chart-description">Performa model terpilih pada data testing.</p>
+
+    <div class="chart-container">
+      <canvas
+        id="performanceChart"
+        aria-label="Evaluasi model klasifikasi"
+        role="img"
+      ></canvas>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Confusion Matrix</h2>
+
+    <p class="chart-description">
+      Perbandingan hasil prediksi dengan data aktual.
+    </p>
+
+    <div class="table-wrapper">
+      <table class="confusion-table">
+        <thead>
+          <tr>
+            <th>Actual / Predicted</th>
+            <th>No Churn</th>
+            <th>Churn</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <th>No Churn</th>
+
+            <td class="matrix-correct">
+              <strong> {{ supervised.confusion_matrix[0][0] }} </strong>
+
+              <small>True Negative</small>
+            </td>
+
+            <td class="matrix-wrong">
+              <strong> {{ supervised.confusion_matrix[0][1] }} </strong>
+
+              <small>False Positive</small>
+            </td>
+          </tr>
+
+          <tr>
+            <th>Churn</th>
+
+            <td class="matrix-wrong">
+              <strong> {{ supervised.confusion_matrix[1][0] }} </strong>
+
+              <small>False Negative</small>
+            </td>
+
+            <td class="matrix-correct">
+              <strong> {{ supervised.confusion_matrix[1][1] }} </strong>
+
+              <small>True Positive</small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+
+<div class="performance-heading">
+  <div>
+    <h2>Unsupervised Learning</h2>
+
+    <p>K-Means Clustering</p>
+  </div>
+</div>
+
+<div class="stats">
+  <article class="card">
+    <span>Number of Clusters</span>
+    <h2>{{ unsupervised.n_clusters }}</h2>
+    <small>Selected K</small>
+  </article>
+
+  <article class="card">
+    <span>Silhouette Score</span>
+
+    <h2>{{ "%.3f"|format(unsupervised.silhouette_score) }}</h2>
+
+    <small>Cluster separation</small>
+  </article>
+
+  <article class="card">
+    <span>Inertia</span>
+
+    <h2>{{ "%.2f"|format(unsupervised.inertia) }}</h2>
+
+    <small>Within-cluster variation</small>
+  </article>
+
+  <article class="card">
+    <span>Total Customers</span>
+
+    <h2>{{ unsupervised.total_customers }}</h2>
+
+    <small>Processed dataset</small>
+  </article>
+</div>
+
+<article class="card table-card">
+  <h2 class="section-title">Evaluation Information</h2>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Metrik</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>Accuracy</td>
+          <td>Proporsi seluruh prediksi yang benar.</td>
+        </tr>
+
+        <tr>
+          <td>Precision</td>
+          <td>Proporsi prediksi Churn yang benar-benar Churn.</td>
+        </tr>
+
+        <tr>
+          <td>Recall</td>
+          <td>Kemampuan model mendeteksi pelanggan Churn.</td>
+        </tr>
+
+        <tr>
+          <td>F1-Score</td>
+          <td>Rata-rata harmonik precision dan recall.</td>
+        </tr>
+
+        <tr>
+          <td>ROC-AUC</td>
+          <td>Kemampuan model membedakan kelas Churn dan No Churn.</td>
+        </tr>
+
+        <tr>
+          <td>Silhouette Score</td>
+          <td>
+            Mengukur kekompakan dan keterpisahan cluster. Nilai lebih tinggi
+            umumnya lebih baik.
+          </td>
+        </tr>
+
+        <tr>
+          <td>Inertia</td>
+          <td>
+            Jumlah kuadrat jarak data terhadap centroid cluster masing-masing.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<script type="application/json" id="performanceData">
+  {{ supervised | tojson }}
+</script>
+
+{% endif %} {% endif %}

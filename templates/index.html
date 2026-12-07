@@ -42,6 +42,20 @@
             </a>
         </nav>
 
+        <div class="nav-label">ANALYTICS</div>
+
+        <nav>
+            <a href="/analytics"
+               class="{{ 'active' if page == 'analytics' else '' }}">
+                Data Analytics
+            </a>
+
+            <a href="/performance"
+               class="{{ 'active' if page == 'performance' else '' }}">
+                Model Performance
+            </a>
+        </nav>
+
         <div class="nav-label">INFORMATION</div>
 
         <nav>
@@ -52,8 +66,14 @@
         </nav>
 
         <div class="sidebar-footer">
-            <span class="status-dot"></span>
-            System Online
+
+            <span class="status-dot
+                {{ '' if models_ready else 'status-pending' }}">
+            </span>
+
+            {{ 'Model Files Ready' if models_ready
+            else 'Models Incomplete' }}
+
         </div>
 
     </aside>
@@ -70,17 +90,22 @@
             {% if page == 'home' %}
 
             <div class="page-heading">
+
                 <p class="eyebrow">CUSTOMER ANALYTICS</p>
+
                 <h1>Overview</h1>
+
                 <p>
                     Analisis perilaku dan segmentasi pelanggan
                     telekomunikasi.
                 </p>
+
             </div>
 
             <div class="hero">
 
                 <div>
+
                     <p class="eyebrow">TELCO INSIGHT PLATFORM</p>
 
                     <h2>Understand your customers better.</h2>
@@ -93,6 +118,7 @@
                     <a href="/prediction" class="button">
                         Mulai Analisis &rarr;
                     </a>
+
                 </div>
 
                 <div class="hero-art" aria-hidden="true">
@@ -108,27 +134,56 @@
             <div class="stats">
 
                 <article class="card">
-                    <span>Total Dataset</span>
-                    <h2>7.043</h2>
-                    <small>Original customer records</small>
+
+                    <span>Processed Customers</span>
+
+                    <h2>
+                        {{ unsupervised.total_customers
+                        if unsupervised else '-' }}
+                    </h2>
+
+                    <small>Cleaned dataset</small>
+
                 </article>
 
                 <article class="card">
-                    <span>Dataset Columns</span>
-                    <h2>21</h2>
-                    <small>Original attributes</small>
+
+                    <span>Model Accuracy</span>
+
+                    <h2>
+                        {% if supervised %}
+                        {{ "%.2f"|format(supervised.accuracy * 100) }}%
+                        {% else %}
+                        -
+                        {% endif %}
+                    </h2>
+
+                    <small>
+                        {{ supervised.model if supervised
+                        else 'Supervised Learning' }}
+                    </small>
+
                 </article>
 
                 <article class="card">
-                    <span>Machine Learning</span>
-                    <h2>2</h2>
-                    <small>Analysis modules</small>
+
+                    <span>Customer Segments</span>
+
+                    <h2>
+                        {{ unsupervised.n_clusters
+                        if unsupervised else '-' }}
+                    </h2>
+
+                    <small>K-Means Clustering</small>
+
                 </article>
 
                 <article class="card">
+
                     <span>Input Parameters</span>
                     <h2>12</h2>
                     <small>Selected features</small>
+
                 </article>
 
             </div>
@@ -163,8 +218,7 @@
 
                     <p>
                         Mengelompokkan pelanggan berdasarkan kemiripan
-                        karakteristik, biaya, dan penggunaan layanan
-                        menggunakan K-Means Clustering.
+                        karakteristik dan penggunaan layanan.
                     </p>
 
                     <a href="/clustering" class="text-link">
@@ -174,6 +228,54 @@
                 </article>
 
             </div>
+
+            {% if unsupervised %}
+
+            <div class="chart-grid dashboard-charts">
+
+                <article class="card">
+
+                    <h2 class="section-title">
+                        Customer Distribution
+                    </h2>
+
+                    <p class="chart-description">
+                        Distribusi pelanggan berdasarkan cluster.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="distributionChart"
+                                aria-label="Distribusi pelanggan"
+                                role="img"></canvas>
+                    </div>
+
+                </article>
+
+                <article class="card">
+
+                    <h2 class="section-title">
+                        Historical Churn Rate
+                    </h2>
+
+                    <p class="chart-description">
+                        Persentase churn pada setiap cluster.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="churnChart"
+                                aria-label="Churn setiap cluster"
+                                role="img"></canvas>
+                    </div>
+
+                </article>
+
+            </div>
+
+            <script type="application/json" id="analyticsData">
+                {{ unsupervised | tojson }}
+            </script>
+
+            {% endif %}
 
             {% elif page in ['prediction', 'clustering'] %}
 
@@ -217,23 +319,21 @@
 
                             {% if type == 'select' %}
 
-                            <select
-                                name="{{ name }}"
-                                id="{{ name }}"
-                                required
-                            >
+                            <select name="{{ name }}"
+                                    id="{{ name }}"
+                                    required>
 
                                 <option value="">Pilih opsi</option>
 
                                 {% for option in options %}
 
-                                <option
-                                    value="{{ option }}"
+                                <option value="{{ option }}"
                                     {{ 'selected'
                                     if values.get(name) == option
-                                    else '' }}
-                                >
+                                    else '' }}>
+
                                     {{ option }}
+
                                 </option>
 
                                 {% endfor %}
@@ -269,9 +369,16 @@
                             Jalankan Analisis
                         </button>
 
-                        <a href="{{ request.path }}" class="reset-button">
+                        <a href="{{ request.path }}"
+                           class="reset-button">
                             Reset
                         </a>
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="sampleButton">
+                            Isi Contoh
+                        </button>
 
                     </div>
 
@@ -283,7 +390,7 @@
 
                     {% if error %}
 
-                    <div class="error-message">
+                    <div class="error-message" role="alert">
                         {{ error }}
                     </div>
 
@@ -511,6 +618,65 @@
 
             </div>
 
+            {% if page == 'clustering' %}
+
+            <article class="card scatter-card">
+
+                <div class="chart-heading">
+
+                    <div>
+
+                        <h2 class="section-title">
+                            Customer Cluster Visualization
+                        </h2>
+
+                        <p class="chart-description">
+                            Persebaran pelanggan dan centroid berdasarkan PCA.
+                        </p>
+
+                    </div>
+
+                    <span class="model-tag">K-Means</span>
+
+                </div>
+
+                <div class="scatter-container">
+
+                    <canvas id="scatterChart"
+                            aria-label="Visualisasi cluster PCA"
+                            role="img"></canvas>
+
+                </div>
+
+                <p class="chart-description" id="scatterStatus"
+                   role="status">
+
+                    Memuat data clustering...
+
+                </p>
+
+                <p class="model-disclaimer">
+                    PCA digunakan untuk visualisasi dua dimensi.
+                    Penentuan cluster tetap menggunakan seluruh fitur
+                    hasil preprocessing.
+                </p>
+
+            </article>
+
+            {% if result %}
+
+            <script type="application/json" id="newCustomerData">
+                {{ result | tojson }}
+            </script>
+
+            {% endif %}
+
+            {% endif %}
+
+            {% elif page in ['analytics', 'performance'] %}
+
+                {% include 'analytics.html' %}
+
             {% elif page == 'about' %}
 
             <div class="page-heading">
@@ -538,23 +704,25 @@
 
                 <p>
                     Telco Customer Churn merupakan dataset yang berisi
-                    7.043 data pelanggan dengan 21 atribut. Sebanyak
-                    12 fitur digunakan sebagai parameter input sistem.
+                    7.043 data pelanggan dengan 21 kolom.
+                    Sebanyak 12 fitur digunakan sebagai parameter input.
                 </p>
 
                 <a class="text-link"
                    href="https://www.kaggle.com/datasets/blastchar/telco-customer-churn"
                    target="_blank"
                    rel="noopener noreferrer">
+
                     Lihat dataset di Kaggle &rarr;
+
                 </a>
 
                 <h2>Supervised Learning</h2>
 
                 <p>
-                    Model klasifikasi digunakan untuk memprediksi status
-                    churn pelanggan. Decision Tree dan Random Forest
-                    dibandingkan untuk menentukan model terbaik.
+                    Decision Tree dan Random Forest dibandingkan
+                    berdasarkan performa validation untuk menentukan
+                    model terbaik dalam memprediksi status Churn.
                 </p>
 
                 <h2>Unsupervised Learning</h2>
@@ -562,15 +730,15 @@
                 <p>
                     K-Means Clustering digunakan untuk mengelompokkan
                     pelanggan berdasarkan kemiripan karakteristik.
-                    Jumlah cluster ditentukan melalui evaluasi
-                    Elbow Method dan Silhouette Score.
+                    Jumlah cluster dipilih berdasarkan Silhouette Score
+                    dengan Elbow Method sebagai visualisasi pendukung.
                 </p>
 
                 <h2>Teknologi</h2>
 
                 <p>
                     Python, Flask, Pandas, NumPy, Scikit-learn,
-                    HTML, CSS, dan Joblib.
+                    HTML, CSS, JavaScript, Chart.js, dan Joblib.
                 </p>
 
                 <h2>Institusi</h2>
@@ -604,9 +772,20 @@
 
                 </div>
 
+                <a href="https://github.com/224443050-byte/-telco-insight"
+                   class="text-link"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    GitHub Repository &rarr;
+
+                </a>
+
             </article>
 
             {% endif %}
+
+            <p id="chartError" class="error-message" hidden></p>
 
         </section>
 
@@ -615,6 +794,10 @@
         </footer>
 
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 
 </body>
 </html>
