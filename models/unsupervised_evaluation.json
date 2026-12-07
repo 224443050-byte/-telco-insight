@@ -1,0 +1,58 @@
+{
+    "model": "K-Means",
+    "selection_metric": "Silhouette Score",
+    "selected_k": 3,
+    "best_silhouette_score": 0.3091716712927219,
+    "evaluations": [
+        {
+            "k": 1,
+            "inertia": 57425.3043230944,
+            "silhouette_score": null
+        },
+        {
+            "k": 2,
+            "inertia": 42501.81248592777,
+            "silhouette_score": 0.29045021189477027
+        },
+        {
+            "k": 3,
+            "inertia": 30817.623493740546,
+            "silhouette_score": 0.3091716712927219
+        },
+        {
+            "k": 4,
+            "inertia": 27427.212257567335,
+            "silhouette_score": 0.26491553534342965
+        },
+        {
+            "k": 5,
+            "inertia": 25226.237885268503,
+            "silhouette_score": 0.25038385093314186
+        },
+        {
+            "k": 6,
+            "inertia": 23644.099096070422,
+            "silhouette_score": 0.2246937406737864
+        },
+        {
+            "k": 7,
+            "inertia": 22464.031878884307,
+            "silhouette_score": 0.20622797890112005
+        },
+        {
+            "k": 8,
+            "inertia": 21728.979725359524,
+            "silhouette_score": 0.1855037708270328
+        },
+        {
+            "k": 9,
+            "inertia": 20900.427937169687,
+            "silhouette_score": 0.1892569356930999
+        },
+        {
+            "k": 10,
+            "inertia": 20359.81448331754,
+            "silhouette_score": 0.1922033479203688
+        }
+    ]
+}
