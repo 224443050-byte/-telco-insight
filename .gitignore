@@ -28,3 +28,7 @@ Thumbs.db
 # Database
 *.db
 *.sqlite3
+
+# Dataset
+data/raw/*.csv
+data/processed/*.csv
