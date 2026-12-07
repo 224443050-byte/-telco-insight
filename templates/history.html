@@ -1,0 +1,148 @@
+<div class="page-heading">
+  <p class="eyebrow">ANALYSIS ACTIVITY</p>
+
+  <h1>Prediction History</h1>
+
+  <p>Riwayat hasil analisis pelanggan yang tersimpan dalam database.</p>
+</div>
+
+<div class="stats">
+  <article class="card">
+    <span>Total Analysis</span>
+    <h2>{{ summary.total }}</h2>
+    <small>Saved records</small>
+  </article>
+
+  <article class="card">
+    <span>Churn Prediction</span>
+    <h2>{{ summary.supervised }}</h2>
+    <small>Supervised Learning</small>
+  </article>
+
+  <article class="card">
+    <span>Customer Segmentation</span>
+    <h2>{{ summary.unsupervised }}</h2>
+    <small>Unsupervised Learning</small>
+  </article>
+
+  <article class="card">
+    <span>Database</span>
+    <h2>SQLite</h2>
+    <small>Local storage</small>
+  </article>
+</div>
+
+<article class="card table-card">
+  <div class="chart-heading">
+    <div>
+      <h2 class="section-title">Recent Analysis</h2>
+
+      <p class="chart-description">Menampilkan maksimal 50 riwayat terbaru.</p>
+    </div>
+
+    <a href="/prediction" class="secondary-button"> Analisis Baru &rarr; </a>
+  </div>
+
+  {% if records %}
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Waktu</th>
+          <th>Modul</th>
+          <th>Hasil</th>
+          <th>Tenure</th>
+          <th>Monthly Charges</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in records %}
+
+        <tr>
+          <td>#{{ item.id }}</td>
+
+          <td>{{ item.created_at }}</td>
+
+          <td>
+            {% if item.module == 'supervised' %}
+
+            <span class="model-tag"> Supervised </span>
+
+            {% else %}
+
+            <span class="model-tag"> Unsupervised </span>
+
+            {% endif %}
+          </td>
+
+          <td>
+            {% if item.module == 'supervised' %}
+
+            <strong> {{ item.result_data.label }} </strong>
+
+            <p class="chart-description">
+              {{ item.result_data.probability_churn }}% Churn
+            </p>
+
+            {% else %}
+
+            <strong> {{ item.result_data.label }} </strong>
+
+            <p class="chart-description">
+              Distance: {{ item.result_data.distance }}
+            </p>
+
+            {% endif %}
+          </td>
+
+          <td>{{ item.input_data.tenure }} bulan</td>
+
+          <td>${{ item.input_data.MonthlyCharges }}</td>
+
+          <td>
+            <details>
+              <summary class="text-link">Lihat Detail</summary>
+
+              {% for name, value in item.input_data.items() %}
+
+              <div class="characteristic-row">
+                <span>{{ name }}</span>
+                <strong>{{ value }}</strong>
+              </div>
+
+              {% endfor %}
+            </details>
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+
+  <div class="empty-state">
+    <div class="result-icon">...</div>
+
+    <h3>Belum ada riwayat analisis</h3>
+
+    <p>
+      Lakukan prediksi Churn atau Customer Segmentation untuk mulai menyimpan
+      riwayat.
+    </p>
+
+    <a href="/prediction" class="text-link"> Mulai Analisis &rarr; </a>
+  </div>
+
+  {% endif %}
+</article>
+
+<p class="model-disclaimer">
+  Riwayat tersimpan secara lokal menggunakan SQLite. Data riwayat merupakan
+  hasil analisis sistem, bukan data pelanggan aktual yang telah diverifikasi.
+</p>

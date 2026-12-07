@@ -1,0 +1,939 @@
+{% if page == 'analytics' %}
+
+<div class="page-heading">
+  <p class="eyebrow">CUSTOMER INTELLIGENCE</p>
+  <h1>Data Analytics</h1>
+  <p>Analisis karakteristik dan distribusi pelanggan.</p>
+</div>
+
+{% if error %}
+
+<div class="error-message" role="alert">{{ error }}</div>
+
+{% elif metrics %}
+
+<div class="stats">
+  <article class="card">
+    <span>Total Cleaned Data</span>
+    <h2>{{ metrics.total_customers }}</h2>
+    <small>Customer records</small>
+  </article>
+
+  <article class="card">
+    <span>Customer Segments</span>
+    <h2>{{ metrics.n_clusters }}</h2>
+    <small>K-Means Clusters</small>
+  </article>
+
+  <article class="card">
+    <span>Input Features</span>
+    <h2>12</h2>
+    <small>Selected parameters</small>
+  </article>
+
+  <article class="card">
+    <span>Silhouette Score</span>
+    <h2>{{ "%.3f"|format(metrics.silhouette_score) }}</h2>
+    <small>Clustering evaluation</small>
+  </article>
+</div>
+
+<div class="chart-grid">
+  <article class="card">
+    <h2 class="section-title">Customer Distribution</h2>
+
+    <p class="chart-description">Jumlah pelanggan pada setiap cluster.</p>
+
+    <div class="chart-container">
+      <canvas
+        id="distributionChart"
+        role="img"
+        aria-label="Distribusi pelanggan"
+      ></canvas>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Historical Churn Rate</h2>
+
+    <p class="chart-description">
+      Persentase pelanggan churn pada setiap cluster.
+    </p>
+
+    <div class="chart-container">
+      <canvas id="churnChart" role="img" aria-label="Churn rate"></canvas>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Average Monthly Charges</h2>
+
+    <p class="chart-description">Rata-rata biaya bulanan setiap cluster ($).</p>
+
+    <div class="chart-container">
+      <canvas id="chargesChart" role="img" aria-label="Biaya bulanan"></canvas>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Average Customer Tenure</h2>
+
+    <p class="chart-description">Rata-rata lama berlangganan dalam bulan.</p>
+
+    <div class="chart-container">
+      <canvas
+        id="tenureChart"
+        role="img"
+        aria-label="Lama berlangganan"
+      ></canvas>
+    </div>
+  </article>
+</div>
+
+<article class="card table-card">
+  <h2 class="section-title">Customer Segment Profile</h2>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Cluster</th>
+          <th>Pelanggan</th>
+          <th>Persentase</th>
+          <th>Rata-rata Tenure</th>
+          <th>Biaya Bulanan</th>
+          <th>Churn Rate</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for profile in metrics.profiles %}
+
+        <tr>
+          <td>
+            <strong>Cluster {{ profile.cluster }}</strong>
+          </td>
+
+          <td>{{ profile.customer_count }}</td>
+
+          <td>{{ profile.percentage }}%</td>
+
+          <td>{{ profile.average_tenure }} bulan</td>
+
+          <td>${{ profile.average_monthly_charges }}</td>
+
+          <td>{{ profile.churn_rate }}%</td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="card scatter-card">
+  <div class="chart-heading">
+    <div>
+      <h2 class="section-title">Customer Cluster Visualization</h2>
+
+      <p class="chart-description">
+        Persebaran seluruh pelanggan berdasarkan PCA.
+      </p>
+    </div>
+
+    <span class="model-tag">K-Means</span>
+  </div>
+
+  <div class="scatter-container">
+    <canvas
+      id="scatterChart"
+      role="img"
+      aria-label="Visualisasi cluster PCA"
+    ></canvas>
+  </div>
+
+  <p id="scatterStatus" class="chart-description" role="status">
+    Memuat data clustering...
+  </p>
+
+  <p class="model-disclaimer">
+    PCA digunakan untuk visualisasi dua dimensi. K-Means menggunakan seluruh
+    fitur hasil preprocessing.
+  </p>
+</article>
+
+<!-- Cluster Interpretation -->
+
+{% if cluster_analysis %}
+
+<div class="performance-heading">
+  <div>
+    <h2>Customer Segment Analysis</h2>
+
+    <p>Interpretasi karakteristik setiap kelompok pelanggan.</p>
+  </div>
+</div>
+
+<div class="stats">
+  <article class="card">
+    <span>Overall Customers</span>
+
+    <h2>{{ cluster_analysis.total_customers }}</h2>
+
+    <small>Total processed data</small>
+  </article>
+
+  <article class="card">
+    <span>Overall Churn Rate</span>
+
+    <h2>{{ cluster_analysis.overall_statistics.churn_rate }}%</h2>
+
+    <small>Historical churn</small>
+  </article>
+
+  <article class="card">
+    <span>Average Tenure</span>
+
+    <h2>{{ cluster_analysis.overall_statistics.average_tenure }}</h2>
+
+    <small>Months</small>
+  </article>
+
+  <article class="card">
+    <span>Average Monthly Charges</span>
+
+    <h2>${{ cluster_analysis.overall_statistics.average_monthly_charges }}</h2>
+
+    <small>Monthly charges</small>
+  </article>
+</div>
+
+<article class="card table-card">
+  <h2 class="section-title">Cluster Churn Comparison</h2>
+
+  <p class="chart-description">
+    Perbandingan churn rate setiap cluster terhadap rata-rata keseluruhan
+    pelanggan.
+  </p>
+
+  <div class="chart-container">
+    <canvas
+      id="clusterChurnComparisonChart"
+      role="img"
+      aria-label="Perbandingan churn rate cluster"
+    ></canvas>
+  </div>
+
+  <p class="model-disclaimer">
+    Garis putus-putus menunjukkan churn rate keseluruhan pelanggan pada dataset.
+  </p>
+</article>
+
+<div class="chart-grid">
+  {% for cluster in cluster_analysis.clusters %}
+
+  <article class="card">
+    <div class="chart-heading">
+      <div>
+        <span class="result-label"> CUSTOMER SEGMENT </span>
+
+        <h2 class="cluster-heading">{{ cluster.name }}</h2>
+      </div>
+
+      <span class="model-tag"> {{ cluster.percentage }}% </span>
+    </div>
+
+    <div
+      class="risk-status
+            {{ 'risk-high' if cluster.churn_difference > 0
+            else ('risk-low' if cluster.churn_difference < 0
+            else '') }}"
+    >
+      Churn Rate {{ cluster.churn_category }}
+    </div>
+
+    <div class="profile-grid">
+      <div class="profile-item">
+        <span>Jumlah Pelanggan</span>
+        <strong>{{ cluster.customer_count }}</strong>
+      </div>
+
+      <div class="profile-item">
+        <span>Churn Rate Historis</span>
+        <strong>{{ cluster.churn_rate }}%</strong>
+      </div>
+
+      <div class="profile-item">
+        <span>Rata-rata Tenure</span>
+        <strong>{{ cluster.average_tenure }} bulan</strong>
+      </div>
+
+      <div class="profile-item">
+        <span>Biaya Bulanan</span>
+        <strong>${{ cluster.average_monthly_charges }}</strong>
+      </div>
+
+      <div class="profile-item">
+        <span>Total Biaya Rata-rata</span>
+        <strong>${{ cluster.average_total_charges }}</strong>
+      </div>
+
+      <div class="profile-item">
+        <span>Selisih Churn Rate</span>
+        <strong> {{ "%+.2f"|format(cluster.churn_difference) }} pp </strong>
+      </div>
+    </div>
+
+    <h3 class="profile-title">Cluster Characteristics</h3>
+
+    <p class="chart-description">{{ cluster.description }}</p>
+
+    <h3 class="profile-title">Dominant Services</h3>
+
+    {% for name, characteristic in cluster.dominant_characteristics.items() %}
+
+    <div class="probability-row">
+      <span>{{ name }}</span>
+
+      <strong> {{ characteristic.percentage }}% </strong>
+    </div>
+
+    <p class="chart-description">{{ characteristic.value }}</p>
+
+    <div class="progress-track">
+      <div
+        class="progress-fill"
+        style="width: {{ characteristic.percentage }}%"
+      ></div>
+    </div>
+
+    {% endfor %}
+
+    <div class="result-note">
+      <strong>Rekomendasi:</strong>
+
+      <p>{{ cluster.recommendation }}</p>
+    </div>
+  </article>
+
+  {% endfor %}
+</div>
+
+<p class="model-disclaimer">
+  Interpretasi didasarkan pada karakteristik dan churn historis kelompok
+  pelanggan. Selisih churn rate menggunakan satuan percentage point (pp).
+  Rekomendasi merupakan saran analitis dan belum diuji efektivitasnya.
+</p>
+
+<script type="application/json" id="clusterAnalysisData">
+  {{ cluster_analysis | tojson }}
+</script>
+
+{% else %}
+
+<div class="error-message">Data interpretasi cluster belum tersedia.</div>
+
+{% endif %}
+
+<script type="application/json" id="analyticsData">
+  {{ metrics | tojson }}
+</script>
+
+{% endif %} {% elif page == 'performance' %}
+
+<div class="page-heading">
+  <p class="eyebrow">MACHINE LEARNING EVALUATION</p>
+
+  <h1>Model Performance</h1>
+
+  <p>Hasil evaluasi dan perbandingan model Machine Learning.</p>
+</div>
+
+{% if error %}
+
+<div class="error-message" role="alert">{{ error }}</div>
+
+{% elif supervised and unsupervised %}
+
+<!-- Supervised Learning -->
+
+<div class="performance-heading">
+  <div>
+    <h2>Supervised Learning</h2>
+    <p>{{ supervised.model }} Classifier</p>
+  </div>
+
+  <span class="model-tag">Selected Model</span>
+</div>
+
+<div class="stats performance-stats">
+  {% for label, key in [ ('Accuracy', 'accuracy'), ('Precision', 'precision'),
+  ('Recall', 'recall'), ('F1-Score', 'f1_score'), ('ROC-AUC', 'roc_auc') ] %}
+
+  <article class="card">
+    <span>{{ label }}</span>
+
+    <h2>{{ "%.2f"|format(supervised[key] * 100) }}%</h2>
+
+    <small>Testing dataset</small>
+  </article>
+
+  {% endfor %}
+</div>
+
+<!-- Model Comparison -->
+
+{% if comparison %}
+
+<article class="card table-card">
+  <div class="chart-heading">
+    <div>
+      <h2 class="section-title">Model Comparison</h2>
+
+      <p class="chart-description">
+        Perbandingan Decision Tree dan Random Forest menggunakan validation
+        dataset.
+      </p>
+    </div>
+
+    <span class="model-tag">Validation</span>
+  </div>
+
+  <div class="chart-container">
+    <canvas
+      id="comparisonChart"
+      role="img"
+      aria-label="Perbandingan model klasifikasi"
+    ></canvas>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1-Score</th>
+          <th>ROC-AUC</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for model in comparison.models %}
+
+        <tr>
+          <td>
+            <strong>{{ model.model }}</strong>
+
+            {% if model.model == comparison.best_model %}
+
+            <span class="model-tag">Best</span>
+
+            {% endif %}
+          </td>
+
+          <td>{{ "%.2f"|format(model.accuracy * 100) }}%</td>
+
+          <td>{{ "%.2f"|format(model.precision * 100) }}%</td>
+
+          <td>{{ "%.2f"|format(model.recall * 100) }}%</td>
+
+          <td>{{ "%.2f"|format(model.f1_score * 100) }}%</td>
+
+          <td>{{ "%.2f"|format(model.roc_auc * 100) }}%</td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="result-note">
+    <strong>Model Selection:</strong>
+
+    {{ comparison.best_model }} dipilih berdasarkan F1-Score tertinggi pada
+    validation dataset. Model terpilih dilatih kembali menggunakan training dan
+    validation dataset, kemudian dievaluasi pada testing dataset.
+  </div>
+</article>
+
+<article class="card table-card">
+  <h2 class="section-title">Dataset Splitting</h2>
+
+  <p class="chart-description">
+    Pembagian data untuk proses supervised learning.
+  </p>
+
+  <div class="profile-grid">
+    <div class="profile-item">
+      <span>Training Dataset (60%)</span>
+      <strong>{{ comparison.data_split.training }}</strong>
+    </div>
+
+    <div class="profile-item">
+      <span>Validation Dataset (20%)</span>
+      <strong>{{ comparison.data_split.validation }}</strong>
+    </div>
+
+    <div class="profile-item">
+      <span>Testing Dataset (20%)</span>
+      <strong>{{ comparison.data_split.testing }}</strong>
+    </div>
+
+    <div class="profile-item">
+      <span>Final Training Dataset (80%)</span>
+      <strong>
+        {{ comparison.data_split.training + comparison.data_split.validation }}
+      </strong>
+    </div>
+  </div>
+</article>
+
+<script type="application/json" id="comparisonData">
+  {{ comparison | tojson }}
+</script>
+
+{% else %}
+
+<div class="error-message">Data perbandingan model belum tersedia.</div>
+
+{% endif %}
+
+<!-- Classification Metrics and Confusion Matrix -->
+
+<div class="chart-grid">
+  <article class="card">
+    <h2 class="section-title">Classification Metrics</h2>
+
+    <p class="chart-description">
+      Hasil evaluasi model terbaik pada testing dataset.
+    </p>
+
+    <div class="chart-container">
+      <canvas
+        id="performanceChart"
+        role="img"
+        aria-label="Metrik klasifikasi"
+      ></canvas>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Confusion Matrix</h2>
+
+    <p class="chart-description">
+      Perbandingan hasil prediksi dengan data aktual.
+    </p>
+
+    <div class="table-wrapper">
+      <table class="confusion-table">
+        <thead>
+          <tr>
+            <th>Actual / Predicted</th>
+            <th>No Churn</th>
+            <th>Churn</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <th>No Churn</th>
+
+            <td class="matrix-correct">
+              <strong> {{ supervised.confusion_matrix[0][0] }} </strong>
+              <small>True Negative</small>
+            </td>
+
+            <td class="matrix-wrong">
+              <strong> {{ supervised.confusion_matrix[0][1] }} </strong>
+              <small>False Positive</small>
+            </td>
+          </tr>
+
+          <tr>
+            <th>Churn</th>
+
+            <td class="matrix-wrong">
+              <strong> {{ supervised.confusion_matrix[1][0] }} </strong>
+              <small>False Negative</small>
+            </td>
+
+            <td class="matrix-correct">
+              <strong> {{ supervised.confusion_matrix[1][1] }} </strong>
+              <small>True Positive</small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+
+<!-- ROC Curve and Feature Importance -->
+
+{% if visualization %}
+
+<div class="chart-grid">
+  <article class="card">
+    <div class="chart-heading">
+      <div>
+        <h2 class="section-title">ROC Curve</h2>
+
+        <p class="chart-description">
+          Kemampuan model membedakan Churn dan No Churn.
+        </p>
+      </div>
+
+      <span class="model-tag">
+        AUC {{ "%.3f"|format(visualization.roc_curve.auc) }}
+      </span>
+    </div>
+
+    <div class="scatter-container">
+      <canvas id="rocChart" role="img" aria-label="ROC Curve"></canvas>
+    </div>
+
+    <p class="model-disclaimer">
+      Kurva yang mendekati sudut kiri atas menunjukkan kemampuan diskriminasi
+      kelas yang lebih baik.
+    </p>
+  </article>
+
+  <article class="card">
+    <h2 class="section-title">Feature Importance</h2>
+
+    <p class="chart-description">
+      Kontribusi relatif 12 fitur terhadap keputusan model.
+    </p>
+
+    <div class="scatter-container">
+      <canvas
+        id="importanceChart"
+        role="img"
+        aria-label="Feature Importance"
+      ></canvas>
+    </div>
+
+    <p class="model-disclaimer">
+      Importance dihitung dari penurunan impurity. Fitur hasil encoding
+      digabungkan berdasarkan fitur asal. Nilai ini bukan hubungan sebab-akibat.
+    </p>
+  </article>
+</div>
+
+<article class="card table-card">
+  <h2 class="section-title">Feature Importance Details</h2>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Ranking</th>
+          <th>Feature</th>
+          <th>Importance</th>
+          <th>Contribution</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for feature in visualization.original_feature_importance %}
+
+        <tr>
+          <td>{{ loop.index }}</td>
+
+          <td>
+            <strong>{{ feature.feature }}</strong>
+          </td>
+
+          <td>{{ "%.5f"|format(feature.importance) }}</td>
+
+          <td>
+            <div class="probability-row">
+              <strong>
+                {{ "%.2f"|format( feature.importance * 100 ) }}%
+              </strong>
+            </div>
+
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                style="width: {{ feature.importance * 100 }}%"
+              ></div>
+            </div>
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<script type="application/json" id="supervisedVisualizationData">
+  {{ visualization | tojson }}
+</script>
+
+{% else %}
+
+<div class="error-message">
+  Data ROC Curve dan Feature Importance belum tersedia.
+</div>
+
+{% endif %}
+
+<!-- Unsupervised Learning -->
+
+<div class="performance-heading">
+  <div>
+    <h2>Unsupervised Learning</h2>
+    <p>K-Means Clustering</p>
+  </div>
+
+  <span class="model-tag">K-Means</span>
+</div>
+
+<div class="stats">
+  <article class="card">
+    <span>Number of Clusters</span>
+    <h2>{{ unsupervised.n_clusters }}</h2>
+    <small>Selected K</small>
+  </article>
+
+  <article class="card">
+    <span>Silhouette Score</span>
+
+    <h2>{{ "%.3f"|format(unsupervised.silhouette_score) }}</h2>
+
+    <small>Cluster separation</small>
+  </article>
+
+  <article class="card">
+    <span>Inertia</span>
+
+    <h2>{{ "%.2f"|format(unsupervised.inertia) }}</h2>
+
+    <small>Within-cluster variation</small>
+  </article>
+
+  <article class="card">
+    <span>Total Customers</span>
+    <h2>{{ unsupervised.total_customers }}</h2>
+    <small>Processed dataset</small>
+  </article>
+</div>
+
+<!-- K-Means Evaluation -->
+
+{% if unsupervised_evaluation %}
+
+<div class="chart-grid">
+  <article class="card">
+    <h2 class="section-title">Elbow Method</h2>
+
+    <p class="chart-description">
+      Perubahan nilai inertia berdasarkan jumlah cluster.
+    </p>
+
+    <div class="chart-container">
+      <canvas
+        id="elbowChart"
+        role="img"
+        aria-label="Grafik Elbow Method"
+      ></canvas>
+    </div>
+
+    <p class="model-disclaimer">
+      Titik siku menunjukkan kondisi ketika penambahan jumlah cluster mulai
+      menghasilkan penurunan inertia yang lebih kecil.
+    </p>
+  </article>
+
+  <article class="card">
+    <div class="chart-heading">
+      <div>
+        <h2 class="section-title">Silhouette Score</h2>
+
+        <p class="chart-description">
+          Evaluasi kualitas pengelompokan pelanggan.
+        </p>
+      </div>
+
+      <span class="model-tag">
+        K = {{ unsupervised_evaluation.selected_k }}
+      </span>
+    </div>
+
+    <div class="chart-container">
+      <canvas
+        id="silhouetteChart"
+        role="img"
+        aria-label="Grafik Silhouette Score"
+      ></canvas>
+    </div>
+
+    <p class="model-disclaimer">
+      Nilai silhouette yang lebih tinggi menunjukkan cluster yang cenderung
+      lebih kompak dan terpisah.
+    </p>
+  </article>
+</div>
+
+<article class="card table-card">
+  <h2 class="section-title">Cluster Evaluation Details</h2>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Jumlah Cluster (K)</th>
+          <th>Inertia</th>
+          <th>Silhouette Score</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in unsupervised_evaluation.evaluations %}
+
+        <tr>
+          <td>
+            <strong>{{ item.k }}</strong>
+          </td>
+
+          <td>{{ "%.4f"|format(item.inertia) }}</td>
+
+          <td>
+            {% if item.silhouette_score is not none %} {{
+            "%.4f"|format(item.silhouette_score) }} {% else %} N/A {% endif %}
+          </td>
+
+          <td>
+            {% if item.k == unsupervised_evaluation.selected_k %}
+
+            <span class="model-tag"> Selected </span>
+
+            {% else %} - {% endif %}
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="result-note">
+    <strong>Cluster Selection:</strong>
+
+    Model K-Means menggunakan {{ unsupervised_evaluation.selected_k }} cluster,
+    berdasarkan nilai Silhouette Score tertinggi dari kandidat K yang diuji,
+    yaitu {{ "%.4f"|format( unsupervised_evaluation.best_silhouette_score ) }}.
+    Elbow Method digunakan sebagai visualisasi pendukung.
+  </div>
+</article>
+
+<script type="application/json" id="unsupervisedEvaluationData">
+  {{ unsupervised_evaluation | tojson }}
+</script>
+
+{% else %}
+
+<div class="error-message">
+  Data evaluasi Elbow Method dan Silhouette Score belum tersedia.
+</div>
+
+{% endif %}
+
+<!-- Evaluation Information -->
+
+<article class="card table-card">
+  <h2 class="section-title">Evaluation Information</h2>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Metrik</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>Accuracy</td>
+          <td>Proporsi seluruh prediksi yang benar.</td>
+        </tr>
+
+        <tr>
+          <td>Precision</td>
+          <td>Proporsi prediksi Churn yang benar-benar Churn.</td>
+        </tr>
+
+        <tr>
+          <td>Recall</td>
+          <td>Kemampuan model mendeteksi pelanggan Churn.</td>
+        </tr>
+
+        <tr>
+          <td>F1-Score</td>
+          <td>Rata-rata harmonik precision dan recall.</td>
+        </tr>
+
+        <tr>
+          <td>ROC-AUC</td>
+          <td>Kemampuan model membedakan Churn dan No Churn.</td>
+        </tr>
+
+        <tr>
+          <td>Feature Importance</td>
+          <td>
+            Kontribusi relatif fitur berdasarkan penurunan impurity model.
+          </td>
+        </tr>
+
+        <tr>
+          <td>Elbow Method</td>
+          <td>
+            Metode untuk membantu menentukan jumlah cluster berdasarkan
+            perubahan inertia.
+          </td>
+        </tr>
+
+        <tr>
+          <td>Silhouette Score</td>
+          <td>
+            Mengukur kekompakan dan keterpisahan cluster. Nilainya berada antara
+            -1 dan 1.
+          </td>
+        </tr>
+
+        <tr>
+          <td>Inertia</td>
+          <td>
+            Jumlah kuadrat jarak data terhadap centroid cluster masing-masing.
+          </td>
+        </tr>
+
+        <tr>
+          <td>PCA</td>
+          <td>
+            Reduksi dimensi untuk menampilkan hasil clustering dalam grafik dua
+            dimensi.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<script type="application/json" id="performanceData">
+  {{ supervised | tojson }}
+</script>
+
+{% endif %} {% endif %}
+
+<script
+  defer
+  src="{{ url_for('static', filename='js/unsupervised.js') }}"
+></script>

@@ -1,0 +1,166 @@
+{
+    "total_customers": 7032,
+    "overall_statistics": {
+        "average_tenure": 32.42,
+        "average_monthly_charges": 64.8,
+        "churn_rate": 26.58
+    },
+    "clusters": [
+        {
+            "cluster": 0,
+            "name": "Cluster 0",
+            "customer_count": 2255,
+            "percentage": 32.07,
+            "average_tenure": 58.24,
+            "average_monthly_charges": 88.1,
+            "average_total_charges": 5136.12,
+            "churn_rate": 13.48,
+            "churn_difference": -13.1,
+            "churn_category": "Di bawah rata-rata",
+            "dominant_characteristics": {
+                "PhoneService": {
+                    "value": "Yes",
+                    "percentage": 91.44
+                },
+                "InternetService": {
+                    "value": "Fiber optic",
+                    "percentage": 59.65
+                },
+                "OnlineSecurity": {
+                    "value": "Yes",
+                    "percentage": 57.21
+                },
+                "OnlineBackup": {
+                    "value": "Yes",
+                    "percentage": 68.74
+                },
+                "DeviceProtection": {
+                    "value": "Yes",
+                    "percentage": 70.29
+                },
+                "TechSupport": {
+                    "value": "Yes",
+                    "percentage": 59.07
+                },
+                "Contract": {
+                    "value": "Two year",
+                    "percentage": 43.95
+                },
+                "PaymentMethod": {
+                    "value": "Bank transfer (automatic)",
+                    "percentage": 32.64
+                },
+                "PaperlessBilling": {
+                    "value": "Yes",
+                    "percentage": 67.1
+                }
+            },
+            "description": "Cluster 0 memiliki rata-rata lama berlangganan 58.24 bulan, yaitu di atas rata-rata seluruh pelanggan. Biaya bulanan rata-rata sebesar $88.10, yaitu di atas rata-rata. Jenis kontrak dominan adalah Two year, sedangkan layanan internet dominan adalah Fiber optic. Churn rate historis mencapai 13.48%.",
+            "recommendation": "Pertahankan kualitas layanan dan program loyalitas pelanggan."
+        },
+        {
+            "cluster": 1,
+            "name": "Cluster 1",
+            "customer_count": 3257,
+            "percentage": 46.32,
+            "average_tenure": 15.36,
+            "average_monthly_charges": 69.07,
+            "average_total_charges": 1063.28,
+            "churn_rate": 44.58,
+            "churn_difference": 18.0,
+            "churn_category": "Di atas rata-rata",
+            "dominant_characteristics": {
+                "PhoneService": {
+                    "value": "Yes",
+                    "percentage": 85.05
+                },
+                "InternetService": {
+                    "value": "Fiber optic",
+                    "percentage": 53.76
+                },
+                "OnlineSecurity": {
+                    "value": "No",
+                    "percentage": 77.74
+                },
+                "OnlineBackup": {
+                    "value": "No",
+                    "percentage": 73.13
+                },
+                "DeviceProtection": {
+                    "value": "No",
+                    "percentage": 74.42
+                },
+                "TechSupport": {
+                    "value": "No",
+                    "percentage": 78.26
+                },
+                "Contract": {
+                    "value": "Month-to-month",
+                    "percentage": 87.75
+                },
+                "PaymentMethod": {
+                    "value": "Electronic check",
+                    "percentage": 50.14
+                },
+                "PaperlessBilling": {
+                    "value": "Yes",
+                    "percentage": 67.85
+                }
+            },
+            "description": "Cluster 1 memiliki rata-rata lama berlangganan 15.36 bulan, yaitu di bawah rata-rata seluruh pelanggan. Biaya bulanan rata-rata sebesar $69.07, yaitu di atas rata-rata. Jenis kontrak dominan adalah Month-to-month, sedangkan layanan internet dominan adalah Fiber optic. Churn rate historis mencapai 44.58%.",
+            "recommendation": "Prioritaskan evaluasi kepuasan pelanggan dan program retensi."
+        },
+        {
+            "cluster": 2,
+            "name": "Cluster 2",
+            "customer_count": 1520,
+            "percentage": 21.62,
+            "average_tenure": 30.67,
+            "average_monthly_charges": 21.08,
+            "average_total_charges": 665.22,
+            "churn_rate": 7.43,
+            "churn_difference": -19.14,
+            "churn_category": "Di bawah rata-rata",
+            "dominant_characteristics": {
+                "PhoneService": {
+                    "value": "Yes",
+                    "percentage": 100.0
+                },
+                "InternetService": {
+                    "value": "No",
+                    "percentage": 100.0
+                },
+                "OnlineSecurity": {
+                    "value": "No internet service",
+                    "percentage": 100.0
+                },
+                "OnlineBackup": {
+                    "value": "No internet service",
+                    "percentage": 100.0
+                },
+                "DeviceProtection": {
+                    "value": "No internet service",
+                    "percentage": 100.0
+                },
+                "TechSupport": {
+                    "value": "No internet service",
+                    "percentage": 100.0
+                },
+                "Contract": {
+                    "value": "Two year",
+                    "percentage": 41.64
+                },
+                "PaymentMethod": {
+                    "value": "Mailed check",
+                    "percentage": 48.36
+                },
+                "PaperlessBilling": {
+                    "value": "No",
+                    "percentage": 70.72
+                }
+            },
+            "description": "Cluster 2 memiliki rata-rata lama berlangganan 30.67 bulan, yaitu di bawah rata-rata seluruh pelanggan. Biaya bulanan rata-rata sebesar $21.08, yaitu di bawah rata-rata. Jenis kontrak dominan adalah Two year, sedangkan layanan internet dominan adalah No. Churn rate historis mencapai 7.43%.",
+            "recommendation": "Pertahankan kualitas layanan dan program loyalitas pelanggan."
+        }
+    ]
+}

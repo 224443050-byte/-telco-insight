@@ -1,0 +1,69 @@
+{
+    "model": "K-Means",
+    "n_clusters": 3,
+    "silhouette_score": 0.3091716712927219,
+    "inertia": 30817.623493740546,
+    "total_customers": 7032,
+    "profiles": [
+        {
+            "cluster": 0,
+            "customer_count": 2255,
+            "percentage": 32.07,
+            "average_tenure": 58.24,
+            "average_monthly_charges": 88.1,
+            "average_total_charges": 5136.12,
+            "churn_rate": 13.48,
+            "dominant_categories": {
+                "PhoneService": "Yes",
+                "InternetService": "Fiber optic",
+                "OnlineSecurity": "Yes",
+                "OnlineBackup": "Yes",
+                "DeviceProtection": "Yes",
+                "TechSupport": "Yes",
+                "Contract": "Two year",
+                "PaymentMethod": "Bank transfer (automatic)",
+                "PaperlessBilling": "Yes"
+            }
+        },
+        {
+            "cluster": 1,
+            "customer_count": 3257,
+            "percentage": 46.32,
+            "average_tenure": 15.36,
+            "average_monthly_charges": 69.07,
+            "average_total_charges": 1063.28,
+            "churn_rate": 44.58,
+            "dominant_categories": {
+                "PhoneService": "Yes",
+                "InternetService": "Fiber optic",
+                "OnlineSecurity": "No",
+                "OnlineBackup": "No",
+                "DeviceProtection": "No",
+                "TechSupport": "No",
+                "Contract": "Month-to-month",
+                "PaymentMethod": "Electronic check",
+                "PaperlessBilling": "Yes"
+            }
+        },
+        {
+            "cluster": 2,
+            "customer_count": 1520,
+            "percentage": 21.62,
+            "average_tenure": 30.67,
+            "average_monthly_charges": 21.08,
+            "average_total_charges": 665.22,
+            "churn_rate": 7.43,
+            "dominant_categories": {
+                "PhoneService": "Yes",
+                "InternetService": "No",
+                "OnlineSecurity": "No internet service",
+                "OnlineBackup": "No internet service",
+                "DeviceProtection": "No internet service",
+                "TechSupport": "No internet service",
+                "Contract": "Two year",
+                "PaymentMethod": "Mailed check",
+                "PaperlessBilling": "No"
+            }
+        }
+    ]
+}
