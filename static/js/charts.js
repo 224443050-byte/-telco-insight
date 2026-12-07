@@ -50,8 +50,11 @@ function createBarChart(id, labels, values, maximum = undefined, suffix = "") {
       datasets: [
         {
           data: values,
+
           backgroundColor: labels.map((_, index) => getColor(index)),
+
           borderRadius: 5,
+
           maxBarThickness: 65,
         },
       ],
@@ -72,9 +75,7 @@ function createBarChart(id, labels, values, maximum = undefined, suffix = "") {
 
         tooltip: {
           callbacks: {
-            label: function (context) {
-              return context.parsed.y + suffix;
-            },
+            label: (context) => context.parsed.y + suffix,
           },
         },
       },
@@ -82,6 +83,7 @@ function createBarChart(id, labels, values, maximum = undefined, suffix = "") {
       scales: {
         y: {
           beginAtZero: true,
+
           max: maximum,
 
           grid: {
@@ -89,9 +91,7 @@ function createBarChart(id, labels, values, maximum = undefined, suffix = "") {
           },
 
           ticks: {
-            callback: function (value) {
-              return value + suffix;
-            },
+            callback: (value) => value + suffix,
           },
         },
 
@@ -124,10 +124,10 @@ function renderAnalytics() {
 
   const tenure = data.profiles.map((item) => item.average_tenure);
 
-  const distributionCanvas = document.getElementById("distributionChart");
+  const canvas = document.getElementById("distributionChart");
 
-  if (distributionCanvas) {
-    new Chart(distributionCanvas, {
+  if (canvas) {
+    new Chart(canvas, {
       type: "doughnut",
 
       data: {
@@ -140,7 +140,9 @@ function renderAnalytics() {
             backgroundColor: labels.map((_, index) => getColor(index)),
 
             borderColor: "#ffffff",
+
             borderWidth: 3,
+
             hoverOffset: 5,
           },
         ],
@@ -149,6 +151,7 @@ function renderAnalytics() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+
         cutout: "65%",
 
         animation: {
@@ -162,10 +165,7 @@ function renderAnalytics() {
             labels: {
               usePointStyle: true,
               padding: 18,
-
-              font: {
-                size: 11,
-              },
+              font: { size: 11 },
             },
           },
 
@@ -215,6 +215,318 @@ function renderPerformance() {
   createBarChart("performanceChart", labels, values, 100, "%");
 }
 
+/* Decision Tree vs Random Forest */
+
+function renderComparison() {
+  const data = readData("comparisonData");
+
+  const canvas = document.getElementById("comparisonChart");
+
+  if (!data || !canvas) return;
+
+  const labels = ["Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC"];
+
+  const keys = ["accuracy", "precision", "recall", "f1_score", "roc_auc"];
+
+  const datasets = data.models.map((model, index) => ({
+    label: model.model,
+
+    data: keys.map((key) => Number((model[key] * 100).toFixed(2))),
+
+    backgroundColor: model.model === data.best_model ? "#168575" : "#527DB5",
+
+    borderRadius: 5,
+
+    maxBarThickness: 40,
+  }));
+
+  new Chart(canvas, {
+    type: "bar",
+
+    data: {
+      labels: labels,
+      datasets: datasets,
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      animation: {
+        duration: reducedMotion ? 0 : 800,
+      },
+
+      plugins: {
+        legend: {
+          position: "bottom",
+
+          labels: {
+            usePointStyle: true,
+            padding: 18,
+          },
+        },
+
+        tooltip: {
+          callbacks: {
+            label: (context) =>
+              `${context.dataset.label}: ${context.parsed.y}%`,
+          },
+        },
+      },
+
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+
+          ticks: {
+            callback: (value) => value + "%",
+          },
+
+          grid: {
+            color: "#edf0f2",
+          },
+        },
+
+        x: {
+          grid: {
+            display: false,
+          },
+        },
+      },
+    },
+  });
+}
+
+/* ROC Curve */
+
+function renderROCCurve(data) {
+  const canvas = document.getElementById("rocChart");
+
+  if (!canvas || !data) return;
+
+  const auc = data.roc_curve.auc.toFixed(4);
+
+  new Chart(canvas, {
+    type: "scatter",
+
+    data: {
+      datasets: [
+        {
+          label: `${data.model} (AUC = ${auc})`,
+
+          data: data.roc_curve.points,
+
+          borderColor: "#168575",
+
+          backgroundColor: "#168575",
+
+          borderWidth: 2.5,
+
+          showLine: true,
+
+          pointRadius: 0,
+
+          pointHoverRadius: 4,
+
+          pointHitRadius: 8,
+
+          tension: 0,
+        },
+
+        {
+          label: "Random Classifier",
+
+          data: [
+            { x: 0, y: 0 },
+            { x: 1, y: 1 },
+          ],
+
+          borderColor: "#a0a9ae",
+
+          borderWidth: 1.5,
+
+          borderDash: [6, 5],
+
+          showLine: true,
+
+          pointRadius: 0,
+
+          tension: 0,
+        },
+      ],
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      animation: {
+        duration: reducedMotion ? 0 : 600,
+      },
+
+      plugins: {
+        legend: {
+          position: "bottom",
+        },
+
+        tooltip: {
+          callbacks: {
+            label: (context) => {
+              const point = context.raw;
+
+              return (
+                `FPR: ${point.x.toFixed(3)}, ` + `TPR: ${point.y.toFixed(3)}`
+              );
+            },
+          },
+        },
+      },
+
+      scales: {
+        x: {
+          min: 0,
+          max: 1,
+
+          title: {
+            display: true,
+            text: "False Positive Rate",
+          },
+
+          ticks: {
+            stepSize: 0.2,
+          },
+
+          grid: {
+            color: "#edf0f2",
+          },
+        },
+
+        y: {
+          min: 0,
+          max: 1,
+
+          title: {
+            display: true,
+            text: "True Positive Rate",
+          },
+
+          ticks: {
+            stepSize: 0.2,
+          },
+
+          grid: {
+            color: "#edf0f2",
+          },
+        },
+      },
+    },
+  });
+}
+
+/* Feature Importance */
+
+function renderFeatureImportance(data) {
+  const canvas = document.getElementById("importanceChart");
+
+  if (!canvas || !data) return;
+
+  const features = data.original_feature_importance;
+
+  const labels = features.map((item) => item.feature);
+
+  const values = features.map((item) =>
+    Number((item.importance * 100).toFixed(2)),
+  );
+
+  new Chart(canvas, {
+    type: "bar",
+
+    data: {
+      labels: labels,
+
+      datasets: [
+        {
+          label: "Feature Importance",
+
+          data: values,
+
+          backgroundColor: features.map((_, index) =>
+            index < 3 ? "#168575" : "#7FB5AC",
+          ),
+
+          borderRadius: 4,
+
+          maxBarThickness: 20,
+        },
+      ],
+    },
+
+    options: {
+      indexAxis: "y",
+
+      responsive: true,
+      maintainAspectRatio: false,
+
+      animation: {
+        duration: reducedMotion ? 0 : 700,
+      },
+
+      plugins: {
+        legend: {
+          display: false,
+        },
+
+        tooltip: {
+          callbacks: {
+            label: (context) => `Importance: ${context.parsed.x}%`,
+          },
+        },
+      },
+
+      scales: {
+        x: {
+          beginAtZero: true,
+
+          suggestedMax: 10,
+
+          ticks: {
+            callback: (value) => value + "%",
+          },
+
+          grid: {
+            color: "#edf0f2",
+          },
+        },
+
+        y: {
+          grid: {
+            display: false,
+          },
+
+          ticks: {
+            autoSkip: false,
+
+            font: {
+              size: 11,
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+function renderSupervisedVisualization() {
+  const data = readData("supervisedVisualizationData");
+
+  if (!data) return;
+
+  renderROCCurve(data);
+
+  renderFeatureImportance(data);
+}
+
 /* PCA Scatter Plot */
 
 async function renderScatterPlot() {
@@ -246,6 +558,7 @@ async function renderScatterPlot() {
 
       grouped.get(cluster).push({
         x: Number(customer.PC1),
+
         y: Number(customer.PC2),
       });
     });
@@ -262,7 +575,9 @@ async function renderScatterPlot() {
       borderColor: getColor(cluster),
 
       pointRadius: 2.5,
+
       pointHoverRadius: 5,
+
       pointBorderWidth: 0,
 
       order: 3,
@@ -273,16 +588,22 @@ async function renderScatterPlot() {
 
       data: data.centroids.map((item) => ({
         x: Number(item.PC1),
+
         y: Number(item.PC2),
+
         cluster: item.Cluster,
       })),
 
       backgroundColor: "#132b34",
+
       borderColor: "#132b34",
 
       pointStyle: "crossRot",
+
       pointRadius: 9,
+
       pointHoverRadius: 11,
+
       pointBorderWidth: 3,
 
       order: 2,
@@ -295,16 +616,21 @@ async function renderScatterPlot() {
         data: [
           {
             x: Number(newCustomer.pc1),
+
             y: Number(newCustomer.pc2),
           },
         ],
 
         backgroundColor: "#dc2626",
+
         borderColor: "#7f1d1d",
 
         pointStyle: "star",
+
         pointRadius: 12,
+
         pointHoverRadius: 15,
+
         pointBorderWidth: 2,
 
         order: 1,
@@ -320,12 +646,14 @@ async function renderScatterPlot() {
 
       options: {
         responsive: true,
+
         maintainAspectRatio: false,
 
         animation: false,
 
         interaction: {
           mode: "nearest",
+
           intersect: true,
         },
 
@@ -335,6 +663,7 @@ async function renderScatterPlot() {
 
             labels: {
               usePointStyle: true,
+
               padding: 18,
 
               font: {
@@ -368,6 +697,7 @@ async function renderScatterPlot() {
           x: {
             title: {
               display: true,
+
               text: "Principal Component 1",
             },
 
@@ -379,6 +709,7 @@ async function renderScatterPlot() {
           y: {
             title: {
               display: true,
+
               text: "Principal Component 2",
             },
 
@@ -454,16 +785,27 @@ function setupCustomerForm() {
 
   const sample = {
     tenure: 12,
+
     MonthlyCharges: 85.5,
+
     TotalCharges: 1026,
+
     PhoneService: "Yes",
+
     InternetService: "Fiber optic",
+
     OnlineSecurity: "No",
+
     OnlineBackup: "No",
+
     DeviceProtection: "Yes",
+
     TechSupport: "No",
+
     Contract: "Month-to-month",
+
     PaymentMethod: "Electronic check",
+
     PaperlessBilling: "Yes",
   };
 
@@ -507,15 +849,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   Chart.defaults.color = "#66747c";
 
-  try {
-    renderAnalytics();
+  const renderFunctions = [
+    renderAnalytics,
 
-    renderPerformance();
+    renderPerformance,
 
-    renderScatterPlot();
-  } catch (error) {
-    console.error(error);
+    renderComparison,
 
-    showChartError("Terjadi kesalahan saat menampilkan visualisasi.");
-  }
+    renderSupervisedVisualization,
+
+    renderScatterPlot,
+  ];
+
+  renderFunctions.forEach((render) => {
+    try {
+      render();
+    } catch (error) {
+      console.error(error);
+
+      showChartError("Terjadi kesalahan saat menampilkan visualisasi.");
+    }
+  });
 });
