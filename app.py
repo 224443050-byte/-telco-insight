@@ -4,13 +4,24 @@ import json
 
 from pathlib import Path
 from flask import Flask, render_template, jsonify, request
+
 from src.supervised import predict_churn
 from src.unsupervised import predict_cluster
+from src.database import (
+    DB_PATH,
+    init_db,
+    save_prediction,
+    get_history,
+    get_history_summary
+)
+
 
 app = Flask(__name__)
 
 ROOT = Path(__file__).resolve().parent
 MODEL_DIR = ROOT / "models"
+
+app.config["HISTORY_DB"] = DB_PATH
 
 FIELDS = [
     ("tenure", "Lama Berlangganan (Bulan)", "number", []),
@@ -76,6 +87,7 @@ def validate_input(form):
 
             try:
                 value = float(value)
+
             except ValueError:
                 raise ValueError(f"{label} harus berupa angka.")
 
@@ -86,7 +98,7 @@ def validate_input(form):
 
                 if not value.is_integer():
                     raise ValueError(
-                        "Lama berlangganan harus berupa bilangan bulat."
+                        "Lama berlangganan harus bilangan bulat."
                     )
 
                 value = int(value)
@@ -140,17 +152,24 @@ def home():
     unsupervised = None
 
     try:
+
         supervised = load_json("supervised_metrics.json")
         unsupervised = load_json("unsupervised_metrics.json")
 
     except (OSError, ValueError):
+
         app.logger.warning("Model metrics unavailable")
+
+    history_summary = get_history_summary(
+        db_path=app.config["HISTORY_DB"]
+    )
 
     return render_template(
         "index.html",
         page="home",
         supervised=supervised,
-        unsupervised=unsupervised
+        unsupervised=unsupervised,
+        history_summary=history_summary
     )
 
 
@@ -159,6 +178,7 @@ def prediction():
 
     result = None
     error = None
+    saved = False
 
     if request.method == "POST":
 
@@ -176,13 +196,31 @@ def prediction():
             app.logger.exception("Prediction failed")
             error = "Model prediksi gagal dijalankan."
 
+        if result is not None:
+
+            try:
+
+                save_prediction(
+                    "supervised",
+                    data,
+                    result,
+                    db_path=app.config["HISTORY_DB"]
+                )
+
+                saved = True
+
+            except Exception:
+
+                app.logger.exception("History save failed")
+
     return render_template(
         "index.html",
         page="prediction",
         fields=FIELDS,
         values=request.form,
         result=result,
-        error=error
+        error=error,
+        saved=saved
     )
 
 
@@ -191,6 +229,7 @@ def clustering():
 
     result = None
     error = None
+    saved = False
 
     if request.method == "POST":
 
@@ -208,13 +247,31 @@ def clustering():
             app.logger.exception("Clustering failed")
             error = "Model clustering gagal dijalankan."
 
+        if result is not None:
+
+            try:
+
+                save_prediction(
+                    "unsupervised",
+                    data,
+                    result,
+                    db_path=app.config["HISTORY_DB"]
+                )
+
+                saved = True
+
+            except Exception:
+
+                app.logger.exception("History save failed")
+
     return render_template(
         "index.html",
         page="clustering",
         fields=FIELDS,
         values=request.form,
         result=result,
-        error=error
+        error=error,
+        saved=saved
     )
 
 
@@ -265,6 +322,26 @@ def performance():
     )
 
 
+@app.route("/history")
+def history():
+
+    records = get_history(
+        limit=50,
+        db_path=app.config["HISTORY_DB"]
+    )
+
+    summary = get_history_summary(
+        db_path=app.config["HISTORY_DB"]
+    )
+
+    return render_template(
+        "index.html",
+        page="history",
+        records=records,
+        summary=summary
+    )
+
+
 @app.route("/about")
 def about():
 
@@ -301,4 +378,7 @@ def health_check():
 
 
 if __name__ == "__main__":
+
+    init_db()
+
     app.run(debug=True, port=5000)
